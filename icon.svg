@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#1E2634"/>
+      <stop offset="100%" stop-color="#0D1015"/>
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E1A4"/>
+      <stop offset="50%" stop-color="#C8A45D"/>
+      <stop offset="100%" stop-color="#7D5E24"/>
+    </linearGradient>
+    <linearGradient id="centerFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2E384D"/>
+      <stop offset="100%" stop-color="#141923"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#C8A45D" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="8 8"/>
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#C8A45D" stroke-opacity="0.16" stroke-width="1.5"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="256,56 256,144 82.8,156" fill="#232B3B" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="256,56 429.2,156 256,144" fill="#2B3447" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="82.8,156 256,144 159,312" fill="#1C2331" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="429.2,156 353,312 256,144" fill="#222A3A" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="82.8,156 159,312 82.8,356" fill="#161B26" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="429.2,156 429.2,356 353,312" fill="#19202D" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="82.8,356 159,312 256,456" fill="#0F131B" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="159,312 353,312 256,456" fill="#131722" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="353,312 429.2,356 256,456" fill="#0D1017" stroke="#C8A45D" stroke-width="4.5"/>
+    <polygon points="256,144 353,312 159,312" fill="url(#centerFacet)" stroke="url(#goldRim)" stroke-width="5.5"/>
+    <polygon points="256,56 429.2,156 429.2,356 256,456 82.8,356 82.8,156" fill="none" stroke="url(#goldRim)" stroke-width="7"/>
+  </g>
+  <text x="256" y="269" text-anchor="middle" dominant-baseline="central"
+        font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="64"
+        fill="#090B0F" opacity="0.85" dy="3">20</text>
+  <text x="256" y="269" text-anchor="middle" dominant-baseline="central"
+        font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="64"
+        fill="#F2DC9B">20</text>
+</svg>

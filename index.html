@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roleta & Dados RPG</title>
+  <meta name="application-name" content="Roleta &amp; Dados" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Roleta &amp; Dados" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0D1015" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-dot: #E5DEC9;
+      --ink: #1A1A2E;
+      --card-bg: #FFFFFF;
+      --accent-yellow: #FFD166;
+      --accent-pink: #FF6B6B;
+      --accent-mint: #06D6A0;
+      --accent-blue: #4CC9F0;
+      --accent-purple: #9B5DE5;
+      --border-w: 3px;
+      --shadow-offset: 6px;
+    }
+
+    /* ================= PALETA TEMA SÉRIO (D&D + ROLETA REALISTA) ================= */
+    body.theme-serious {
+      --bg-cream: #0D1015;
+      --bg-dot: #1A212E;
+      --ink: #E8DFC8;
+      --card-bg: #161B24;
+      --accent-yellow: #C8A45D;
+      --accent-pink: #8E2430;
+      --accent-mint: #1F6E58;
+      --accent-blue: #234E70;
+      --accent-purple: #4A356B;
+      --brass: #C8A45D;
+      --brass-light: #E8CF96;
+      --brass-dark: #7A5E28;
+      --slate-border: #2C3545;
+      --obsidian-deep: #090B0F;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-dot) 1.75px, transparent 1.75px);
+      background-size: 24px 24px;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.theme-serious {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(200, 164, 93, 0.08) 0%, transparent 60%),
+        radial-gradient(rgba(200, 164, 93, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+    }
+
+    /* Confetti Full-Screen Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header Compacto Icon-First */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      max-width: 1040px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .header-right-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      pointer-events: auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    .nav-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .nav-btn.hidden-home {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+    }
+
+    .nav-btn.muted {
+      background: #F1EFE9;
+      color: #8D8B84;
+    }
+
+    body.theme-serious .nav-btn {
+      border-width: 1.5px;
+      border-color: var(--brass);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(232, 207, 150, 0.15);
+      background: linear-gradient(180deg, #1E2532 0%, #131720 100%);
+    }
+
+    body.theme-serious .nav-btn:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), 0 0 12px rgba(200, 164, 93, 0.22);
+    }
+
+    body.theme-serious .nav-btn.muted {
+      background: #10131A;
+      border-color: #2C3545;
+      opacity: 0.7;
+    }
+
+    /* Alternador Pill de 2 Ícones (Doodle <-> Sério) */
+    .theme-pill-toggle {
+      position: relative;
+      height: 54px;
+      padding: 4px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .theme-pill-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    .theme-pill-toggle:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .theme-pill-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 42px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      border: 2.5px solid var(--ink);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease;
+      z-index: 1;
+    }
+
+    body.theme-serious .theme-pill-toggle {
+      border-width: 1.5px;
+      border-color: var(--brass);
+      background: #11151D;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-serious .theme-pill-thumb {
+      transform: translateX(46px);
+      width: 44px;
+      height: 43px;
+      border-width: 1.5px;
+      border-color: var(--brass-light);
+      background: linear-gradient(135deg, #2D3748 0%, #1A202C 100%);
+      box-shadow: 0 0 10px rgba(200, 164, 93, 0.35);
+    }
+
+    .theme-pill-icon {
+      position: relative;
+      z-index: 2;
+      width: 42px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    body:not(.theme-serious) .theme-pill-icon[data-mode="serious"] {
+      opacity: 0.55;
+    }
+
+    body.theme-serious .theme-pill-icon[data-mode="doodle"] {
+      opacity: 0.45;
+    }
+
+    /* Views Container */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 8px 20px 36px;
+      min-height: calc(100dvh - 82px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      animation: viewPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes viewPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ================= HOME SCREEN ================= */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+    }
+
+    @media (max-width: 680px) {
+      .home-grid {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+        gap: 22px;
+      }
+    }
+
+    .hero-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 3.5px solid var(--ink);
+      border-radius: 34px;
+      padding: 32px 24px 26px;
+      box-shadow: 0 9px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .hero-card.wheel-card {
+      background: linear-gradient(180deg, #FFF9EB 0%, #FFE8B3 100%);
+    }
+
+    .hero-card.dice-card {
+      background: linear-gradient(180deg, #F3F8FF 0%, #D9ECFF 100%);
+    }
+
+    .hero-card:hover {
+      transform: translateY(-7px) rotate(-1.2deg) scale(1.025);
+      box-shadow: 0 15px 0 var(--ink);
+    }
+
+    .hero-card.dice-card:hover {
+      transform: translateY(-7px) rotate(1.2deg) scale(1.025);
+    }
+
+    .hero-card:active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    body.theme-serious .hero-card {
+      border-width: 1.5px;
+      border-color: var(--brass);
+      border-radius: 26px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(232, 207, 150, 0.16);
+    }
+
+    body.theme-serious .hero-card.wheel-card {
+      background: radial-gradient(circle at 50% 25%, #271E1D 0%, #151821 75%, #10131A 100%);
+    }
+
+    body.theme-serious .hero-card.dice-card {
+      background: radial-gradient(circle at 50% 25%, #1A2433 0%, #131822 75%, #0F1219 100%);
+    }
+
+    body.theme-serious .hero-card:hover,
+    body.theme-serious .hero-card.dice-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--brass-light);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 24px rgba(200, 164, 93, 0.22);
+    }
+
+    .doodle-float {
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+
+    .dice-card .doodle-float {
+      animation-delay: -1.8s;
+    }
+
+    .hero-card:hover .doodle-float {
+      animation: wiggleBounce 0.65s ease-in-out infinite alternate;
+    }
+
+    body.theme-serious .doodle-float {
+      animation: none;
+    }
+
+    body.theme-serious .hero-card:hover .doodle-float {
+      animation: none;
+      transform: scale(1.04);
+      transition: transform 0.25s ease;
+    }
+
+    .art-serious { display: none; }
+    body.theme-serious .art-doodle { display: none; }
+    body.theme-serious .art-serious { display: block; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    @keyframes wiggleBounce {
+      0% { transform: scale(1.04) rotate(-3deg); }
+      100% { transform: scale(1.09) rotate(3deg); }
+    }
+
+    .hero-label {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      background: #FFFFFF;
+      padding: 6px 26px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      transition: all 0.25s ease;
+    }
+
+    body.theme-serious .hero-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brass-light);
+      background: linear-gradient(180deg, #1E2430 0%, #12161F 100%);
+      border-width: 1.5px;
+      border-color: var(--brass);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ================= SHARED BUTTONS & CARDS ================= */
+    .tactile-btn {
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--accent-yellow);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 5px 0 var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .tactile-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    body.theme-serious .tactile-btn {
+      border-width: 1.5px;
+      border-color: var(--brass);
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #F5EEDB;
+    }
+
+    body.theme-serious .tactile-btn:hover:not(:disabled) {
+      border-color: var(--brass-light);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(200, 164, 93, 0.25);
+    }
+
+    /* ================= WHEEL VIEW ================= */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      width: 100%;
+      align-items: center;
+    }
+
+    @media (max-width: 840px) {
+      .wheel-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(86vw, 410px);
+      height: min(86vw, 410px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      cursor: pointer;
+      filter: drop-shadow(0 9px 0 var(--ink));
+      transition: transform 0.15s ease, filter 0.3s ease;
+    }
+
+    body.theme-serious #wheel-canvas {
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.8));
+    }
+
+    #wheel-canvas:active {
+      transform: scale(0.99);
+    }
+
+    /* Ponteiro superior com pivô para rebote físico */
+    #wheel-pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      width: 52px;
+      height: 60px;
+      margin-left: -26px;
+      transform-origin: 50% 16px;
+      z-index: 15;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 0 var(--ink));
+    }
+
+    body.theme-serious #wheel-pointer {
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.75));
+    }
+
+    .spin-cta {
+      padding: 14px 38px;
+      font-size: 1.45rem;
+      border-radius: 999px;
+      background: var(--accent-mint);
+    }
+
+    body.theme-serious .spin-cta {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1.25rem;
+      background: linear-gradient(180deg, #277961 0%, #174D3D 100%);
+      border-radius: 999px;
+    }
+
+    /* Painel de Opções da Roleta */
+    .options-panel {
+      background: var(--card-bg);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 7px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body.theme-serious .options-panel {
+      border-width: 1.5px;
+      border-color: var(--slate-border);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #191F2A 0%, #12161E 100%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(200, 164, 93, 0.12);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .doodle-input {
+      flex: 1;
+      min-width: 0;
+      height: 52px;
+      line-height: normal;
+      padding: 0 16px;
+      margin: 0;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #FFFDF7;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      outline: none;
+      box-shadow: inset 0 3px 0 rgba(26, 26, 46, 0.08);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+    }
+
+    .doodle-input:focus,
+    .doodle-input:active {
+      background: #FFFFFF;
+      transform: none;
+      padding: 0 16px;
+      height: 52px;
+      box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.45), inset 0 2px 0 rgba(26, 26, 46, 0.06);
+    }
+
+    body.theme-serious .doodle-input {
+      background: #0D1016;
+      border-width: 1.5px;
+      border-color: #323D50;
+      border-radius: 12px;
+      color: #F2EAD7;
+      font-size: 1rem;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    body.theme-serious .doodle-input:focus,
+    body.theme-serious .doodle-input:active {
+      background: #11151D;
+      border-color: var(--brass);
+      box-shadow: 0 0 0 3px rgba(200, 164, 93, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .icon-square-btn {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: 0;
+    }
+
+    .icon-square-btn.add-btn {
+      background: var(--accent-blue);
+    }
+
+    .icon-square-btn.clear-btn {
+      background: #FFE5E5;
+      color: #D93838;
+    }
+
+    body.theme-serious .icon-square-btn {
+      border-radius: 12px;
+    }
+
+    body.theme-serious .icon-square-btn.add-btn {
+      background: linear-gradient(180deg, #2D5A7B 0%, #1D3D56 100%);
+    }
+
+    body.theme-serious .icon-square-btn.clear-btn {
+      background: linear-gradient(180deg, #4A2026 0%, #2F1317 100%);
+      border-color: #7D3640;
+      color: #F4A3AC;
+    }
+
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .chips-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chips-container::-webkit-scrollbar-thumb {
+      background: #D5CEBC;
+      border-radius: 999px;
+    }
+
+    body.theme-serious .chips-container::-webkit-scrollbar-thumb {
+      background: #2C3545;
+    }
+
+    .option-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px 7px 12px;
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 3px 0 var(--ink);
+      font-weight: 600;
+      font-size: 0.98rem;
+      animation: chipPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body.theme-serious .option-chip {
+      background: #11151E;
+      border-width: 1.5px;
+      border-color: #2E3748;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      color: #EAE0CA;
+      font-size: 0.92rem;
+    }
+
+    @keyframes chipPop {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .chip-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    body.theme-serious .chip-dot {
+      border-width: 1.5px;
+      border-color: var(--brass);
+    }
+
+    .chip-text {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip-del {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #FF6B6B;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease;
+    }
+
+    body.theme-serious .chip-del {
+      border-width: 1px;
+      border-color: #8E3A44;
+      background: #5E2129;
+      color: #FAD2D6;
+    }
+
+    .chip-del:hover {
+      transform: scale(1.15);
+    }
+
+    /* Modal / Banner de Resultado da Roleta */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 46, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body.theme-serious .result-overlay {
+      background: rgba(5, 7, 10, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .result-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.2s ease forwards;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .result-modal {
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      border-radius: 34px;
+      padding: 30px 28px;
+      box-shadow: 0 12px 0 var(--ink);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      animation: modalBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body.theme-serious .result-modal {
+      background: linear-gradient(180deg, #1C222E 0%, #11151D 100%);
+      border-width: 2px;
+      border-color: var(--brass);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(200, 164, 93, 0.2);
+    }
+
+    @keyframes modalBounce {
+      0% { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .winner-pill {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      font-size: 2rem;
+      font-weight: 700;
+      word-break: break-word;
+      color: var(--ink);
+    }
+
+    body.theme-serious .winner-pill {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1.5px;
+      border-color: var(--brass-light);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.55);
+      color: #FFFDF7;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ================= DICE VIEW ================= */
+    .dice-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Seletor de tipos de dados RPG */
+    .dice-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .die-type-btn {
+      background: var(--card-bg);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 8px 12px;
+      min-width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .die-type-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    .die-type-btn.active {
+      background: var(--accent-yellow);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+
+    body.theme-serious .die-type-btn {
+      background: linear-gradient(180deg, #1B212D 0%, #12161F 100%);
+      border-width: 1.5px;
+      border-color: #2E3748;
+      border-radius: 14px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+      color: #B8B09C;
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    body.theme-serious .die-type-btn:hover {
+      border-color: var(--brass);
+      color: var(--brass-light);
+    }
+
+    body.theme-serious .die-type-btn.active {
+      background: linear-gradient(180deg, #2D2618 0%, #1C1810 100%);
+      border-color: var(--brass-light);
+      color: var(--brass-light);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), 0 0 14px rgba(200, 164, 93, 0.28);
+    }
+
+    /* Controle compacto de quantidade */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
+      box-shadow: 0 5px 0 var(--ink);
+      transition: all 0.25s ease;
+    }
+
+    body.theme-serious .qty-stepper {
+      background: #151A23;
+      border-width: 1.5px;
+      border-color: var(--slate-border);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .qty-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: #F4F1EA;
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: var(--accent-blue);
+      transform: scale(1.08);
+    }
+
+    .qty-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    body.theme-serious .qty-btn {
+      border-width: 1.5px;
+      border-color: var(--brass);
+      background: #1F2633;
+      color: var(--brass-light);
+    }
+
+    body.theme-serious .qty-btn:hover:not(:disabled) {
+      background: #2C3648;
+    }
+
+    .qty-display {
+      font-size: 1.35rem;
+      font-weight: 700;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    body.theme-serious .qty-display {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--brass-light);
+    }
+
+    /* Arena do Dado Gigante / Múltiplos Dados */
+    .dice-arena {
+      position: relative;
+      width: 100%;
+      min-height: 275px;
+      background: var(--card-bg);
+      border: 3.5px solid var(--ink);
+      border-radius: 34px;
+      box-shadow: 0 9px 0 var(--ink);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background 0.3s ease, transform 0.18s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dice-arena:hover {
+      transform: translateY(-2px);
+    }
+
+    .dice-arena.victory-glow {
+      background: radial-gradient(circle at center, #FFFDF2 0%, #FFEFA8 100%);
+    }
+
+    .dice-arena.crit-glow {
+      background: radial-gradient(circle at center, #FFFDF2 0%, #C8FCEA 100%);
+    }
+
+    /* Bandeja D&D Tabletop em couro escuro/obsidiana com círculo arcano */
+    body.theme-serious .dice-arena {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(200, 164, 93, 0.08) 0%, transparent 65%),
+        radial-gradient(circle at 50% 50%, #19202C 0%, #0E1219 100%);
+      border-width: 2px;
+      border-color: var(--brass);
+      border-radius: 24px;
+      box-shadow:
+        inset 0 0 36px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 6px #10141C,
+        inset 0 0 0 7px rgba(200, 164, 93, 0.25),
+        0 16px 34px rgba(0, 0, 0, 0.75);
+    }
+
+    body.theme-serious .dice-arena.victory-glow {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(200, 164, 93, 0.22) 0%, transparent 68%),
+        radial-gradient(circle at 50% 50%, #242118 0%, #0E1219 100%);
+      border-color: var(--brass-light);
+    }
+
+    body.theme-serious .dice-arena.crit-glow {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(39, 145, 112, 0.26) 0%, transparent 68%),
+        radial-gradient(circle at 50% 50%, #142824 0%, #0E1219 100%);
+      border-color: #5CE0B8;
+    }
+
+    .arcane-tray-bg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.22;
+    }
+
+    body.theme-serious .arcane-tray-bg {
+      display: flex;
+    }
+
+    .dice-stage-grid {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .die-figure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 6px 0 var(--ink));
+    }
+
+    body.theme-serious .die-figure {
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.85));
+    }
+
+    .die-figure.rolling {
+      animation: dieTumble 0.14s infinite alternate ease-in-out;
+    }
+
+    .die-figure.landed-win {
+      animation: dieVictoryPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .die-figure.landed-normal {
+      animation: dieSettle 0.28s ease-out;
+    }
+
+    @keyframes dieTumble {
+      0% { transform: translateY(-10px) rotate(-14deg) scale(0.95); }
+      100% { transform: translateY(6px) rotate(14deg) scale(1.05); }
+    }
+
+    @keyframes dieVictoryPop {
+      0% { transform: scale(0.75) rotate(-8deg); }
+      55% { transform: scale(1.16) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes dieSettle {
+      0% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* Badge de Soma Total (quando quantidade > 1 ou destaque) */
+    .total-badge {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: #F4F1EA;
+      box-shadow: 0 4px 0 var(--ink);
+      font-size: 1.45rem;
+      font-weight: 700;
+      transition: background 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
+    }
+
+    .total-badge.win {
+      background: var(--accent-mint);
+      transform: scale(1.08);
+    }
+
+    body.theme-serious .total-badge {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1.5px;
+      border-color: var(--brass);
+      background: #141923;
+      color: var(--brass-light);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    body.theme-serious .total-badge.win {
+      background: linear-gradient(180deg, #277961 0%, #164839 100%);
+      border-color: #7CE8C5;
+      color: #FFFFFF;
+    }
+
+    .total-badge.hidden {
+      display: none;
+    }
+
+    .roll-cta {
+      padding: 15px 44px;
+      font-size: 1.45rem;
+      border-radius: 999px;
+      background: var(--accent-pink);
+      color: #FFFFFF;
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    body.theme-serious .roll-cta {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1.25rem;
+      background: linear-gradient(180deg, #9A2835 0%, #631620 100%);
+      border-color: var(--brass-light);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas Full-Screen de Confetes -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Cabeçalho Global Minimalista (Apenas Ícones) -->
+  <header>
+    <button id="btn-home" class="nav-btn hidden-home" aria-label="Início" title="Início">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 15L16 5L27 15" />
+        <path d="M8 13V26H24V13" fill="var(--accent-yellow)" />
+        <path d="M13 26V19H19V26" fill="var(--card-bg)" />
+      </svg>
+    </button>
+
+    <div class="header-right-controls">
+      <!-- Alternador Visual: Tema Divertido (Doodle) <-> Tema Sério (D&D / Realista) -->
+      <button id="btn-theme" class="theme-pill-toggle" aria-label="Alternar tema" title="Alternar tema">
+        <span class="theme-pill-thumb"></span>
+        <!-- Ícone Modo Divertido (Estrela/Sorriso Doodle) -->
+        <span class="theme-pill-icon" data-mode="doodle">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3L17.1 9.5L24.2 10.5L19.1 15.5L20.3 22.6L14 19.2L7.7 22.6L8.9 15.5L3.8 10.5L10.9 9.5L14 3Z" fill="#FFFDF7"/>
+          </svg>
+        </span>
+        <!-- Ícone Modo Sério (Escudo/D20 D&D) -->
+        <span class="theme-pill-icon" data-mode="serious">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="#E8CF96" stroke-width="2.1" stroke-linejoin="round">
+            <polygon points="14,3 24,8.8 24,19.2 14,25 4,19.2 4,8.8" fill="#1F2736"/>
+            <polygon points="14,8 20,18.5 8,18.5" fill="none" stroke="#C8A45D" stroke-width="1.6"/>
+          </svg>
+        </span>
+      </button>
+
+      <button id="btn-sound" class="nav-btn" aria-label="Som" title="Som">
+        <!-- Ícone Som Ativo -->
+        <svg id="icon-sound-on" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 12H11L18 6V26L11 20H6V12Z" fill="var(--accent-blue)" />
+          <path d="M22 11C23.8 12.5 24.8 14.2 24.8 16C24.8 17.8 23.8 19.5 22 21" />
+          <path d="M25.5 8C28.2 10.3 29.5 13 29.5 16C29.5 19 28.2 21.7 25.5 24" />
+        </svg>
+        <!-- Ícone Mudo -->
+        <svg id="icon-sound-off" style="display:none" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 12H11L18 6V26L11 20H6V12Z" fill="#8A8E99" />
+          <path d="M22 12L28 18" />
+          <path d="M28 12L22 18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= TELA INICIAL (HOME) ================= -->
+    <section id="view-home" class="view active">
+      <div class="home-grid">
+        <!-- Card Gigante Roleta -->
+        <button class="hero-card wheel-card" id="go-wheel" aria-label="Roleta">
+          <div class="doodle-float">
+            <!-- Arte Doodle (Tema Divertido) -->
+            <svg class="art-doodle" width="188" height="188" viewBox="0 0 200 200" fill="none">
+              <!-- Base/Suporte Doodle -->
+              <path d="M68 176L88 142H112L132 176H68Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+              <rect x="56" y="172" width="88" height="14" rx="7" fill="#FFD166" stroke="#1A1A2E" stroke-width="5.5"/>
+              <!-- Aro Externo -->
+              <circle cx="100" cy="96" r="72" fill="#1A1A2E" />
+              <circle cx="100" cy="96" r="66" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="5"/>
+              <!-- Fatias Coloridas -->
+              <path d="M100 96 L100 34 A62 62 0 0 1 153.7 65 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M100 96 L153.7 65 A62 62 0 0 1 153.7 127 Z" fill="#FFD166" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M100 96 L153.7 127 A62 62 0 0 1 100 158 Z" fill="#06D6A0" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M100 96 L100 158 A62 62 0 0 1 46.3 127 Z" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M100 96 L46.3 127 A62 62 0 0 1 46.3 65 Z" fill="#9B5DE5" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M100 96 L46.3 65 A62 62 0 0 1 100 34 Z" fill="#FF9F1C" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <!-- Pinos na Borda -->
+              <circle cx="100" cy="37" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <circle cx="151" cy="66.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <circle cx="151" cy="125.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <circle cx="100" cy="155" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <circle cx="49" cy="125.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <circle cx="49" cy="66.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
+              <!-- Centro -->
+              <circle cx="100" cy="96" r="16" fill="#FFD166" stroke="#1A1A2E" stroke-width="5"/>
+              <circle cx="100" cy="96" r="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3.5"/>
+              <!-- Ponteiro Superior Doodle -->
+              <path d="M84 14 H116 L100 44 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+              <circle cx="100" cy="21" r="4.5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3"/>
+              <!-- Brilhos Cartoon -->
+              <path d="M24 38 L30 44 M30 38 L24 44" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="174" cy="36" r="4.5" fill="#FFD166" stroke="#1A1A2E" stroke-width="3"/>
+            </svg>
+
+            <!-- Arte Realista Mogno & Latão (Tema Sério) -->
+            <svg class="art-serious" width="188" height="188" viewBox="0 0 200 200" fill="none">
+              <defs>
+                <radialGradient id="mahoganyRim" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#6E352C"/>
+                  <stop offset="55%" stop-color="#3D1B16"/>
+                  <stop offset="100%" stop-color="#1E0C0A"/>
+                </radialGradient>
+                <linearGradient id="brassMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F2DC9B"/>
+                  <stop offset="45%" stop-color="#C8A45D"/>
+                  <stop offset="100%" stop-color="#785B24"/>
+                </linearGradient>
+              </defs>
+              <!-- Aro de Mogno e Anel de Latão -->
+              <circle cx="100" cy="104" r="76" fill="url(#mahoganyRim)" stroke="url(#brassMetal)" stroke-width="4"/>
+              <circle cx="100" cy="104" r="64" fill="#12151C" stroke="url(#brassMetal)" stroke-width="2.5"/>
+              <!-- Fatias em Tons Joia -->
+              <path d="M100 104 L100 42 A62 62 0 0 1 153.7 73 Z" fill="#7D1D29" stroke="#C8A45D" stroke-width="1.5"/>
+              <path d="M100 104 L153.7 73 A62 62 0 0 1 153.7 135 Z" fill="#175242" stroke="#C8A45D" stroke-width="1.5"/>
+              <path d="M100 104 L153.7 135 A62 62 0 0 1 100 166 Z" fill="#1C3959" stroke="#C8A45D" stroke-width="1.5"/>
+              <path d="M100 104 L100 166 A62 62 0 0 1 46.3 135 Z" fill="#784C19" stroke="#C8A45D" stroke-width="1.5"/>
+              <path d="M100 104 L46.3 135 A62 62 0 0 1 46.3 73 Z" fill="#462559" stroke="#C8A45D" stroke-width="1.5"/>
+              <path d="M100 104 L46.3 73 A62 62 0 0 1 100 42 Z" fill="#194B57" stroke="#C8A45D" stroke-width="1.5"/>
+              <!-- Sombreamento interno de profundidade -->
+              <circle cx="100" cy="104" r="62" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="8"/>
+              <!-- Pinos de Latão -->
+              <circle cx="100" cy="45" r="3" fill="#F2DC9B"/>
+              <circle cx="151" cy="74.5" r="3" fill="#F2DC9B"/>
+              <circle cx="151" cy="133.5" r="3" fill="#F2DC9B"/>
+              <circle cx="100" cy="163" r="3" fill="#F2DC9B"/>
+              <circle cx="49" cy="133.5" r="3" fill="#F2DC9B"/>
+              <circle cx="49" cy="74.5" r="3" fill="#F2DC9B"/>
+              <!-- Cubo Central Torneado em Latão -->
+              <circle cx="100" cy="104" r="18" fill="url(#brassMetal)" stroke="#2E2009" stroke-width="2"/>
+              <circle cx="100" cy="104" r="7" fill="#3D1B16" stroke="#F2DC9B" stroke-width="1.5"/>
+              <!-- Ponteiro Metálico Superior -->
+              <path d="M88 18 H112 L100 46 Z" fill="url(#brassMetal)" stroke="#2E2009" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="100" cy="24" r="3.5" fill="#2E2009"/>
+            </svg>
+          </div>
+          <span class="hero-label">Roleta</span>
+        </button>
+
+        <!-- Card Gigante Dados -->
+        <button class="hero-card dice-card" id="go-dice" aria-label="Dados">
+          <div class="doodle-float">
+            <!-- Arte Doodle (Tema Divertido) -->
+            <svg class="art-doodle" width="188" height="188" viewBox="0 0 200 200" fill="none">
+              <!-- Dado d6 traseiro inclinado -->
+              <g transform="translate(116, 106) rotate(14)">
+                <rect x="0" y="0" width="58" height="58" rx="14" fill="#FFD166" stroke="#1A1A2E" stroke-width="5.5"/>
+                <circle cx="17" cy="17" r="4.5" fill="#1A1A2E"/>
+                <circle cx="41" cy="17" r="4.5" fill="#1A1A2E"/>
+                <circle cx="29" cy="29" r="4.5" fill="#1A1A2E"/>
+                <circle cx="17" cy="41" r="4.5" fill="#1A1A2E"/>
+                <circle cx="41" cy="41" r="4.5" fill="#1A1A2E"/>
+              </g>
+              <!-- Dado d20 Geométrico Limpo e Simétrico em Destaque -->
+              <g transform="translate(18, 22)">
+                <polygon points="68,8 124,40 124,104 68,136 12,104 12,40" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+                <polygon points="68,34 103,95 33,95" fill="#90E0EF" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
+                <line x1="68" y1="8" x2="68" y2="34" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="124" y1="40" x2="68" y2="34" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="124" y1="40" x2="103" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="124" y1="104" x2="103" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="68" y1="136" x2="103" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="68" y1="136" x2="33" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="12" y1="104" x2="33" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="12" y1="40" x2="33" y2="95" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <line x1="12" y1="40" x2="68" y2="34" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
+                <text x="68" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#1A1A2E">20</text>
+              </g>
+              <!-- Estrelinhas Doodle -->
+              <path d="M162 42 L166 50 L174 54 L166 58 L162 66 L158 58 L150 54 L158 50 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="26" cy="158" r="5" fill="#06D6A0" stroke="#1A1A2E" stroke-width="3.5"/>
+            </svg>
+
+            <!-- Arte D&D Obsidiana & Ouro (Tema Sério) -->
+            <svg class="art-serious" width="188" height="188" viewBox="0 0 200 200" fill="none">
+              <defs>
+                <linearGradient id="dndObsidianFace" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2E384D"/>
+                  <stop offset="100%" stop-color="#141923"/>
+                </linearGradient>
+                <linearGradient id="dndGoldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F5E1A4"/>
+                  <stop offset="50%" stop-color="#C8A45D"/>
+                  <stop offset="100%" stop-color="#7D5E24"/>
+                </linearGradient>
+              </defs>
+              <!-- Círculo Arcano Sutil ao Fundo -->
+              <circle cx="100" cy="100" r="76" stroke="rgba(200,164,93,0.28)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <circle cx="100" cy="100" r="64" stroke="rgba(200,164,93,0.18)" stroke-width="1"/>
+              <!-- d20 Facetado 3D com Gravação Dourada -->
+              <g transform="translate(32, 28)">
+                <polygon points="68,6 126,40 126,106 68,140 10,106 10,40" fill="#11151E" stroke="url(#dndGoldStroke)" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Facetas superiores iluminadas -->
+                <polygon points="68,6 126,40 68,34" fill="#2B3447"/>
+                <polygon points="68,6 10,40 68,34" fill="#232B3B"/>
+                <!-- Facetas laterais em meio-tom -->
+                <polygon points="126,40 126,106 104,96" fill="#19202D"/>
+                <polygon points="10,40 10,106 32,96" fill="#1C2331"/>
+                <!-- Facetas inferiores em sombra -->
+                <polygon points="68,140 126,106 104,96" fill="#0D1017"/>
+                <polygon points="68,140 10,106 32,96" fill="#0F131B"/>
+                <polygon points="68,140 104,96 32,96" fill="#131722"/>
+                <!-- Triângulo Central Principal -->
+                <polygon points="68,34 104,96 32,96" fill="url(#dndObsidianFace)" stroke="url(#dndGoldStroke)" stroke-width="2.2" stroke-linejoin="round"/>
+                <!-- Arestas Metálicas -->
+                <line x1="68" y1="6" x2="68" y2="34" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="126" y1="40" x2="68" y2="34" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="126" y1="40" x2="104" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="126" y1="106" x2="104" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="68" y1="140" x2="104" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="68" y1="140" x2="32" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="10" y1="106" x2="32" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="10" y1="40" x2="32" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <line x1="10" y1="40" x2="68" y2="34" stroke="url(#dndGoldStroke)" stroke-width="2"/>
+                <text x="68" y="84" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="25" fill="#F2DC9B">20</text>
+              </g>
+            </svg>
+          </div>
+          <span class="hero-label">Dados</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= MODO ROLETA ================= -->
+    <section id="view-wheel" class="view">
+      <div class="wheel-layout">
+        <!-- Coluna da Roda -->
+        <div class="wheel-stage">
+          <div class="wheel-wrapper">
+            <!-- Ponteiro articulado -->
+            <svg id="wheel-pointer" viewBox="0 0 52 60" fill="none">
+              <path d="M8 10 H44 L26 54 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="26" cy="17" r="6" fill="#FFD166" stroke="#1A1A2E" stroke-width="3.5"/>
+            </svg>
+            <canvas id="wheel-canvas"></canvas>
+          </div>
+
+          <button id="btn-spin" class="tactile-btn spin-cta">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="8,5 24,14 8,23" fill="#FFFFFF" />
+            </svg>
+            <span>Girar</span>
+          </button>
+        </div>
+
+        <!-- Coluna de Opções (Input + Chips) -->
+        <div class="options-panel">
+          <div class="add-row">
+            <input
+              id="wheel-input"
+              class="doodle-input"
+              type="text"
+              maxlength="28"
+              placeholder="Nova opção..."
+              autocomplete="off"
+            />
+            <button id="btn-add-option" class="tactile-btn icon-square-btn add-btn" aria-label="Adicionar" title="Adicionar">
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round">
+                <line x1="14" y1="6" x2="14" y2="22" />
+                <line x1="6" y1="14" x2="22" y2="14" />
+              </svg>
+            </button>
+            <button id="btn-clear-options" class="tactile-btn icon-square-btn clear-btn" aria-label="Limpar" title="Limpar">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="5 8 23 8" />
+                <path d="M9 8V5H19V8" />
+                <path d="M7 8L9 24H19L21 8" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="chips-list" class="chips-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODO DADOS RPG ================= -->
+    <section id="view-dice" class="view">
+      <div class="dice-layout">
+        <!-- Seletor dos 7 Dados Padrão de RPG -->
+        <div class="dice-selector-bar" id="dice-selector"></div>
+
+        <!-- Controle de Quantidade (- / 1x / +) -->
+        <div class="qty-stepper">
+          <button id="qty-minus" class="qty-btn" aria-label="Diminuir">−</button>
+          <span id="qty-label" class="qty-display">1x</span>
+          <button id="qty-plus" class="qty-btn" aria-label="Aumentar">+</button>
+        </div>
+
+        <!-- Arena Interativa dos Dados -->
+        <div id="dice-arena" class="dice-arena" role="button" tabindex="0" aria-label="Rolar dados">
+          <!-- Ornamento Arcano D&D ao fundo (visível apenas no Tema Sério) -->
+          <div class="arcane-tray-bg" aria-hidden="true">
+            <svg width="240" height="240" viewBox="0 0 240 240" fill="none">
+              <circle cx="120" cy="120" r="108" stroke="#C8A45D" stroke-width="1.5" stroke-dasharray="6 6"/>
+              <circle cx="120" cy="120" r="92" stroke="#C8A45D" stroke-width="1"/>
+              <polygon points="120,28 200,166 40,166" stroke="#C8A45D" stroke-width="1"/>
+              <polygon points="120,212 200,74 40,74" stroke="#C8A45D" stroke-width="1"/>
+            </svg>
+          </div>
+
+          <div id="dice-stage-grid" class="dice-stage-grid"></div>
+          <div id="total-badge" class="total-badge hidden">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" fill="#FFD166"/>
+            </svg>
+            <span id="total-value">0</span>
+          </div>
+        </div>
+
+        <!-- Botão Rolar -->
+        <button id="btn-roll" class="tactile-btn roll-cta">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="20" height="20" rx="5" fill="#FFFFFF" />
+            <circle cx="10" cy="10" r="1.8" fill="#1A1A2E" stroke="none" />
+            <circle cx="18" cy="18" r="1.8" fill="#1A1A2E" stroke="none" />
+            <circle cx="14" cy="14" r="1.8" fill="#1A1A2E" stroke="none" />
+          </svg>
+          <span>Rolar</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Festivo de Resultado da Roleta -->
+  <div id="wheel-result-overlay" class="result-overlay">
+    <div class="result-modal">
+      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+        <path d="M32 6L39.5 21.5L56.5 24L44.2 36L47.1 53L32 45L16.9 53L19.8 36L7.5 24L24.5 21.5L32 6Z" fill="var(--accent-yellow)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+      </svg>
+      <div id="wheel-winner-pill" class="winner-pill">Pizza</div>
+      <div class="modal-actions">
+        <button id="btn-modal-close" class="tactile-btn" style="padding: 12px 24px; background: var(--card-bg);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+        <button id="btn-modal-respin" class="tactile-btn" style="padding: 12px 28px; background: var(--accent-mint);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+            <polyline points="21 3 21 8 16 8"/>
+          </svg>
+          <span>Girar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+
+      /* =========================================================================
+         0. ESTADO GLOBAL DE TEMA ('doodle' | 'serious')
+         ========================================================================= */
+      let currentTheme = 'doodle';
+
+      function isSeriousTheme() {
+        return currentTheme === 'serious';
+      }
+
+      /* =========================================================================
+         1. SINTETIZADOR DE ÁUDIO PROCEDURAL (WEB AUDIO API)
+         ========================================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          return this.muted;
+        }
+
+        // Clique UI tátil
+        playTap(freq = 520) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          if (isSeriousTheme()) {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * 0.72, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + 0.045);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.055);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          }
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+
+        // Catraca/pino da roleta batendo no ponteiro
+        playWheelTick(speedRatio = 1) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          if (isSeriousTheme()) {
+            // Estalo mecânico metálico de pino de latão
+            const baseFreq = 920 + Math.min(speedRatio, 1) * 340;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.028);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+          } else {
+            const baseFreq = 680 + Math.min(speedRatio, 1) * 280;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.038);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+          }
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        }
+
+        // Batida/chocalho de dado rolando na mesa
+        playDiceClack(intensity = 1) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const pitch = isSeriousTheme()
+            ? (180 + Math.random() * 170)
+            : (240 + Math.random() * 260);
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+
+          gain.gain.setValueAtTime(0.18 * intensity, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = isSeriousTheme() ? 'triangle' : 'square';
+          clickOsc.frequency.setValueAtTime(1250 + Math.random() * 650, now);
+          clickGain.gain.setValueAtTime(0.05 * intensity, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.ctx.destination);
+          clickOsc.start(now);
+          clickOsc.stop(now + 0.02);
+        }
+
+        // Fanfarra alegre de vitória (Roleta e Dados >= 2/3)
+        playWinFanfare(isCrit = false) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          if (isSeriousTheme()) {
+            // Acorde orquestral/metálico épico de D&D
+            const chord = isCrit
+              ? [293.66, 440.00, 587.33, 739.99, 880.00]
+              : [293.66, 440.00, 587.33, 739.99];
+            chord.forEach((freq, idx) => {
+              const start = now + idx * 0.06;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.001, start);
+              gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.65);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.68);
+            });
+            return;
+          }
+
+          const notes = isCrit
+            ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+            : [523.25, 659.25, 783.99, 1046.50];
+
+          notes.forEach((freq, idx) => {
+            const start = now + idx * 0.075;
+            const dur = idx === notes.length - 1 ? 0.45 : 0.16;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.22, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          });
+        }
+
+        // Som neutro/suave quando o dado cai abaixo de 2/3
+        playNeutralLand() {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = isSeriousTheme() ? [220.00, 185.00] : [329.63, 277.18];
+          notes.forEach((freq, i) => {
+            const start = now + i * 0.09;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.15, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.24);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* =========================================================================
+         2. SISTEMA DE PARTÍCULAS DE CONFETE (CANVAS FULL-SCREEN)
+         ========================================================================= */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimating = false;
+
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function launchConfetti(count = 130) {
+        const serious = isSeriousTheme();
+        const colors = serious
+          ? ['#F2DC9B', '#C8A45D', '#D9D9DF', '#9E2A36', '#2A7B63', '#8C6D2E']
+          : ['#FF6B6B', '#FFD166', '#06D6A0', '#4CC9F0', '#9B5DE5', '#FF9F1C', '#F15BB5'];
+        const w = confettiCanvas.width;
+        const h = confettiCanvas.height;
+
+        for (let i = 0; i < count; i++) {
+          const fromLeft = i % 2 === 0;
+          const originX = fromLeft ? w * 0.18 : w * 0.82;
+          const originY = h * 0.42;
+          const spreadAngle = fromLeft
+            ? (-Math.PI * 0.45) + (Math.random() - 0.5) * 0.9
+            : (-Math.PI * 0.55) + (Math.random() - 0.5) * 0.9;
+          const speed = 9 + Math.random() * 14;
+
+          confettiParticles.push({
+            x: originX + (Math.random() - 0.5) * 60,
+            y: originY + (Math.random() - 0.5) * 40,
+            vx: Math.cos(spreadAngle) * speed,
+            vy: Math.sin(spreadAngle) * speed - 3,
+            size: 8 + Math.random() * 8,
+            color: colors[i % colors.length],
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            shape: Math.random() > 0.35 ? 'rect' : 'circle',
+            gravity: 0.34 + Math.random() * 0.12,
+            drag: 0.985,
+            serious
+          });
+        }
+
+        if (!confettiAnimating) {
+          confettiAnimating = true;
+          requestAnimationFrame(updateConfetti);
+        }
+      }
+
+      function updateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          if (p.y > confettiCanvas.height + 30) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rotation);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.strokeStyle = p.serious ? '#1A160D' : '#1A1A2E';
+          confettiCtx.lineWidth = p.serious ? 1 : 1.8;
+
+          if (p.shape === 'rect') {
+            confettiCtx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+            confettiCtx.strokeRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+          } else {
+            confettiCtx.beginPath();
+            confettiCtx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            confettiCtx.fill();
+            confettiCtx.stroke();
+          }
+          confettiCtx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          requestAnimationFrame(updateConfetti);
+        } else {
+          confettiAnimating = false;
+        }
+      }
+
+      /* =========================================================================
+         3. NAVEGAÇÃO ENTRE TELAS, TEMA E CONTROLES GLOBAIS
+         ========================================================================= */
+      const views = {
+        home: document.getElementById('view-home'),
+        wheel: document.getElementById('view-wheel'),
+        dice: document.getElementById('view-dice')
+      };
+      const btnHome = document.getElementById('btn-home');
+      const btnTheme = document.getElementById('btn-theme');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      function navigateTo(target) {
+        sound.playTap(target === 'home' ? 440 : 580);
+        Object.entries(views).forEach(([key, el]) => {
+          el.classList.toggle('active', key === target);
+        });
+        btnHome.classList.toggle('hidden-home', target === 'home');
+
+        if (target === 'wheel') {
+          requestAnimationFrame(() => {
+            resizeWheelCanvas();
+            drawWheel();
+          });
+        }
+      }
+
+      btnHome.addEventListener('click', () => navigateTo('home'));
+      document.getElementById('go-wheel').addEventListener('click', () => navigateTo('wheel'));
+      document.getElementById('go-dice').addEventListener('click', () => navigateTo('dice'));
+
+      btnSound.addEventListener('click', () => {
+        const isMuted = sound.toggleMute();
+        btnSound.classList.toggle('muted', isMuted);
+        iconSoundOn.style.display = isMuted ? 'none' : 'block';
+        iconSoundOff.style.display = isMuted ? 'block' : 'none';
+        if (!isMuted) sound.playTap(660);
+      });
+
+      /* =========================================================================
+         4. MODO ROLETA DE SORTEIO (DOODLE VS REALISTA CASSINO MOGNO & LATÃO)
+         ========================================================================= */
+      // Geração harmônica de cores distintas pelo Ângulo Áureo (137.508°)
+      function getOptionColor(index, serious = isSeriousTheme()) {
+        const hue = Math.round((index * 137.508 + 18) % 360);
+        if (serious) {
+          // Tons joia profundos e elegantes (carmim, esmeralda, safira, âmbar, ametista, petróleo)
+          const sat = index % 2 === 0 ? 58 : 50;
+          const light = index % 3 === 0 ? 31 : (index % 3 === 1 ? 36 : 27);
+          return `hsl(${hue}, ${sat}%, ${light}%)`;
+        }
+        const sat = index % 2 === 0 ? 86 : 80;
+        const light = index % 3 === 0 ? 64 : (index % 3 === 1 ? 70 : 60);
+        return `hsl(${hue}, ${sat}%, ${light}%)`;
+      }
+
+      let wheelOptions = [
+        { text: 'Pizza', seed: 0 },
+        { text: 'Hambúrguer', seed: 1 },
+        { text: 'Sushi', seed: 2 },
+        { text: 'Tacos', seed: 3 },
+        { text: 'Açaí', seed: 4 }
+      ];
+      let nextColorSeed = wheelOptions.length;
+
+      const wheelCanvas = document.getElementById('wheel-canvas');
+      const wheelCtx = wheelCanvas.getContext('2d');
+      const wheelPointer = document.getElementById('wheel-pointer');
+      const wheelInput = document.getElementById('wheel-input');
+      const btnAddOption = document.getElementById('btn-add-option');
+      const btnClearOptions = document.getElementById('btn-clear-options');
+      const chipsList = document.getElementById('chips-list');
+      const btnSpin = document.getElementById('btn-spin');
+
+      const resultOverlay = document.getElementById('wheel-result-overlay');
+      const winnerPill = document.getElementById('wheel-winner-pill');
+      const btnModalClose = document.getElementById('btn-modal-close');
+      const btnModalRespin = document.getElementById('btn-modal-respin');
+
+      let currentAngle = 0;
+      let isSpinning = false;
+      let pointerAngle = 0;
+      let pointerVelocity = 0;
+      let lastPinIndex = -1;
+
+      function updatePointerArt() {
+        if (isSeriousTheme()) {
+          wheelPointer.innerHTML = `
+            <defs>
+              <linearGradient id="ptrBrass" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#F2DC9B"/>
+                <stop offset="50%" stop-color="#C8A45D"/>
+                <stop offset="100%" stop-color="#7D5E24"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 8 H40 L26 56 Z" fill="url(#ptrBrass)" stroke="#231807" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="26" y1="12" x2="26" y2="51" stroke="#FFF4D1" stroke-width="1.4" opacity="0.75"/>
+            <circle cx="26" cy="16" r="5" fill="#2A1C0A" stroke="#F2DC9B" stroke-width="1.8"/>
+          `;
+        } else {
+          wheelPointer.innerHTML = `
+            <path d="M8 10 H44 L26 54 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="26" cy="17" r="6" fill="#FFD166" stroke="#1A1A2E" stroke-width="3.5"/>
+          `;
+        }
+      }
+
+      function resizeWheelCanvas() {
+        const rect = wheelCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const size = Math.max(260, Math.round(rect.width * dpr));
+        if (wheelCanvas.width !== size || wheelCanvas.height !== size) {
+          wheelCanvas.width = size;
+          wheelCanvas.height = size;
+        }
+      }
+      window.addEventListener('resize', () => {
+        if (views.wheel.classList.contains('active')) {
+          resizeWheelCanvas();
+          drawWheel();
+        }
+      });
+
+      function renderChips() {
+        chipsList.innerHTML = '';
+        wheelOptions.forEach((opt, idx) => {
+          const chip = document.createElement('div');
+          chip.className = 'option-chip';
+
+          const dot = document.createElement('span');
+          dot.className = 'chip-dot';
+          dot.style.backgroundColor = getOptionColor(opt.seed);
+
+          const label = document.createElement('span');
+          label.className = 'chip-text';
+          label.textContent = opt.text;
+
+          const del = document.createElement('button');
+          del.className = 'chip-del';
+          del.type = 'button';
+          del.textContent = '×';
+          del.setAttribute('aria-label', 'Remover');
+          del.addEventListener('click', () => {
+            if (isSpinning) return;
+            sound.playTap(380);
+            wheelOptions.splice(idx, 1);
+            renderChips();
+            drawWheel();
+          });
+
+          chip.append(dot, label, del);
+          chipsList.appendChild(chip);
+        });
+
+        btnSpin.disabled = wheelOptions.length < 2 || isSpinning;
+      }
+
+      function addWheelOption() {
+        if (isSpinning) return;
+        const val = wheelInput.value.trim();
+        if (!val) {
+          wheelInput.focus();
+          return;
+        }
+        sound.playTap(640);
+        wheelOptions.push({
+          text: val,
+          seed: nextColorSeed++
+        });
+        wheelInput.value = '';
+        wheelInput.focus();
+        renderChips();
+        drawWheel();
+      }
+
+      btnAddOption.addEventListener('click', addWheelOption);
+      wheelInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addWheelOption();
+        }
+      });
+
+      btnClearOptions.addEventListener('click', () => {
+        if (isSpinning) return;
+        sound.playTap(300);
+        wheelOptions = [];
+        nextColorSeed = 0;
+        renderChips();
+        drawWheel();
+      });
+
+      function drawWheel() {
+        if (isSeriousTheme()) {
+          drawRealisticWheel();
+        } else {
+          drawDoodleWheel();
+        }
+      }
+
+      // Renderização Doodle (Tema Divertido)
+      function drawDoodleWheel() {
+        const w = wheelCanvas.width;
+        const h = wheelCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const borderStroke = Math.max(6, w * 0.015);
+        const outerRadius = cx - borderStroke;
+
+        wheelCtx.clearRect(0, 0, w, h);
+
+        if (wheelOptions.length === 0) {
+          wheelCtx.beginPath();
+          wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+          wheelCtx.fillStyle = '#F4F1EA';
+          wheelCtx.fill();
+          wheelCtx.lineWidth = borderStroke;
+          wheelCtx.strokeStyle = '#1A1A2E';
+          wheelCtx.stroke();
+
+          wheelCtx.beginPath();
+          wheelCtx.arc(cx, cy, outerRadius * 0.16, 0, Math.PI * 2);
+          wheelCtx.fillStyle = '#FFD166';
+          wheelCtx.fill();
+          wheelCtx.stroke();
+          return;
+        }
+
+        const count = wheelOptions.length;
+        const sliceAngle = (Math.PI * 2) / count;
+
+        for (let i = 0; i < count; i++) {
+          const start = currentAngle + i * sliceAngle;
+          const end = start + sliceAngle;
+
+          wheelCtx.beginPath();
+          wheelCtx.moveTo(cx, cy);
+          wheelCtx.arc(cx, cy, outerRadius, start, end);
+          wheelCtx.closePath();
+
+          wheelCtx.fillStyle = getOptionColor(wheelOptions[i].seed, false);
+          wheelCtx.fill();
+
+          wheelCtx.lineWidth = Math.max(3, w * 0.0075);
+          wheelCtx.strokeStyle = '#1A1A2E';
+          wheelCtx.stroke();
+
+          wheelCtx.save();
+          wheelCtx.translate(cx, cy);
+          wheelCtx.rotate(start + sliceAngle / 2);
+
+          const fontSize = Math.max(15, Math.min(w * 0.056, (outerRadius * sliceAngle) * 0.42));
+          wheelCtx.font = `700 ${Math.round(fontSize)}px Fredoka, sans-serif`;
+          wheelCtx.fillStyle = '#1A1A2E';
+          wheelCtx.textAlign = 'right';
+          wheelCtx.textBaseline = 'middle';
+
+          const maxTextWidth = outerRadius * 0.62;
+          let label = wheelOptions[i].text;
+          while (wheelCtx.measureText(label).width > maxTextWidth && label.length > 2) {
+            label = label.slice(0, -1);
+          }
+          if (label !== wheelOptions[i].text) label += '…';
+
+          wheelCtx.fillText(label, outerRadius * 0.84, 0);
+          wheelCtx.restore();
+        }
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        wheelCtx.lineWidth = borderStroke;
+        wheelCtx.strokeStyle = '#1A1A2E';
+        wheelCtx.stroke();
+
+        const pinRadius = Math.max(4.5, w * 0.012);
+        const pinOrbit = outerRadius - pinRadius * 2.1;
+        for (let i = 0; i < count; i++) {
+          const pinAngle = currentAngle + i * sliceAngle;
+          const px = cx + Math.cos(pinAngle) * pinOrbit;
+          const py = cy + Math.sin(pinAngle) * pinOrbit;
+
+          wheelCtx.beginPath();
+          wheelCtx.arc(px, py, pinRadius, 0, Math.PI * 2);
+          wheelCtx.fillStyle = '#FFFFFF';
+          wheelCtx.fill();
+          wheelCtx.lineWidth = Math.max(2.5, w * 0.0055);
+          wheelCtx.strokeStyle = '#1A1A2E';
+          wheelCtx.stroke();
+        }
+
+        const hubRadius = outerRadius * 0.16;
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#FFD166';
+        wheelCtx.fill();
+        wheelCtx.lineWidth = Math.max(4, w * 0.01);
+        wheelCtx.strokeStyle = '#1A1A2E';
+        wheelCtx.stroke();
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubRadius * 0.38, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#FFFFFF';
+        wheelCtx.fill();
+        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
+        wheelCtx.strokeStyle = '#1A1A2E';
+        wheelCtx.stroke();
+      }
+
+      // Renderização Realista de Cassino em Mogno, Latão Escovado e Tons Joia (Tema Sério)
+      function drawRealisticWheel() {
+        const w = wheelCanvas.width;
+        const h = wheelCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const outerRadius = cx - 4;
+        const bezelWidth = outerRadius * 0.085;
+        const discRadius = outerRadius - bezelWidth;
+
+        wheelCtx.clearRect(0, 0, w, h);
+
+        // 1. Aro externo em Mogno Profundo + Filetes de Latão
+        const woodGrad = wheelCtx.createRadialGradient(
+          cx - outerRadius * 0.25, cy - outerRadius * 0.25, discRadius * 0.85,
+          cx, cy, outerRadius
+        );
+        woodGrad.addColorStop(0, '#6B3329');
+        woodGrad.addColorStop(0.55, '#3B1914');
+        woodGrad.addColorStop(1, '#1A0A08');
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        wheelCtx.fillStyle = woodGrad;
+        wheelCtx.fill();
+
+        wheelCtx.lineWidth = Math.max(3, w * 0.007);
+        wheelCtx.strokeStyle = '#C8A45D';
+        wheelCtx.stroke();
+
+        // 2. Fatias em Tons Joia com divisórias douradas
+        if (wheelOptions.length === 0) {
+          wheelCtx.beginPath();
+          wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+          wheelCtx.fillStyle = '#151A24';
+          wheelCtx.fill();
+        } else {
+          const count = wheelOptions.length;
+          const sliceAngle = (Math.PI * 2) / count;
+
+          for (let i = 0; i < count; i++) {
+            const start = currentAngle + i * sliceAngle;
+            const end = start + sliceAngle;
+
+            wheelCtx.beginPath();
+            wheelCtx.moveTo(cx, cy);
+            wheelCtx.arc(cx, cy, discRadius, start, end);
+            wheelCtx.closePath();
+
+            wheelCtx.fillStyle = getOptionColor(wheelOptions[i].seed, true);
+            wheelCtx.fill();
+
+            // Divisória metálica em latão
+            wheelCtx.lineWidth = Math.max(2, w * 0.0045);
+            wheelCtx.strokeStyle = '#D4B36A';
+            wheelCtx.stroke();
+
+            // Texto serifado/limpo gravado em marfim com sombra
+            wheelCtx.save();
+            wheelCtx.translate(cx, cy);
+            wheelCtx.rotate(start + sliceAngle / 2);
+
+            const fontSize = Math.max(14, Math.min(w * 0.05, (discRadius * sliceAngle) * 0.39));
+            wheelCtx.font = `700 ${Math.round(fontSize)}px Cinzel, Georgia, serif`;
+            wheelCtx.textAlign = 'right';
+            wheelCtx.textBaseline = 'middle';
+
+            const maxTextWidth = discRadius * 0.62;
+            let label = wheelOptions[i].text;
+            while (wheelCtx.measureText(label).width > maxTextWidth && label.length > 2) {
+              label = label.slice(0, -1);
+            }
+            if (label !== wheelOptions[i].text) label += '…';
+
+            wheelCtx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+            wheelCtx.fillText(label, discRadius * 0.84 + 1.5, 1.5);
+            wheelCtx.fillStyle = '#F7EFE0';
+            wheelCtx.fillText(label, discRadius * 0.84, 0);
+            wheelCtx.restore();
+          }
+        }
+
+        // 3. Vinheta radial realista (sombra na borda interna e reflexo especular sutil)
+        const depthGrad = wheelCtx.createRadialGradient(cx, cy, discRadius * 0.25, cx, cy, discRadius);
+        depthGrad.addColorStop(0, 'rgba(255, 248, 225, 0.06)');
+        depthGrad.addColorStop(0.75, 'rgba(0, 0, 0, 0.12)');
+        depthGrad.addColorStop(1, 'rgba(0, 0, 0, 0.52)');
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+        wheelCtx.fillStyle = depthGrad;
+        wheelCtx.fill();
+
+        // Anel dourado interno separando o aro de mogno das fatias
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
+        wheelCtx.strokeStyle = '#E5C67E';
+        wheelCtx.stroke();
+
+        // 4. Pinos esféricos de latão polido com reflexo
+        if (wheelOptions.length > 0) {
+          const count = wheelOptions.length;
+          const sliceAngle = (Math.PI * 2) / count;
+          const pinRadius = Math.max(4, w * 0.011);
+          const pinOrbit = discRadius - pinRadius * 2.1;
+
+          for (let i = 0; i < count; i++) {
+            const pinAngle = currentAngle + i * sliceAngle;
+            const px = cx + Math.cos(pinAngle) * pinOrbit;
+            const py = cy + Math.sin(pinAngle) * pinOrbit;
+
+            const pinGrad = wheelCtx.createRadialGradient(
+              px - pinRadius * 0.35, py - pinRadius * 0.35, pinRadius * 0.1,
+              px, py, pinRadius
+            );
+            pinGrad.addColorStop(0, '#FFF8DC');
+            pinGrad.addColorStop(0.55, '#C8A45D');
+            pinGrad.addColorStop(1, '#5C4314');
+
+            wheelCtx.beginPath();
+            wheelCtx.arc(px, py, pinRadius, 0, Math.PI * 2);
+            wheelCtx.fillStyle = pinGrad;
+            wheelCtx.fill();
+            wheelCtx.lineWidth = 1.2;
+            wheelCtx.strokeStyle = '#241806';
+            wheelCtx.stroke();
+          }
+        }
+
+        // 5. Eixo Central Usinado em Latão (Hub Metálico)
+        const hubRadius = discRadius * 0.17;
+        // Sombra projetada pelo cubo central
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy + 4, hubRadius * 1.04, 0, Math.PI * 2);
+        wheelCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        wheelCtx.fill();
+
+        const hubGrad = wheelCtx.createLinearGradient(
+          cx - hubRadius, cy - hubRadius,
+          cx + hubRadius, cy + hubRadius
+        );
+        hubGrad.addColorStop(0, '#F5E1A4');
+        hubGrad.addColorStop(0.5, '#C8A45D');
+        hubGrad.addColorStop(1, '#6E511C');
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
+        wheelCtx.fillStyle = hubGrad;
+        wheelCtx.fill();
+        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
+        wheelCtx.strokeStyle = '#2E2009';
+        wheelCtx.stroke();
+
+        // Miolo interno em mogno e parafuso dourado
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubRadius * 0.52, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#3B1914';
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 1.5;
+        wheelCtx.strokeStyle = '#F2DC9B';
+        wheelCtx.stroke();
+
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubRadius * 0.18, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#F2DC9B';
+        wheelCtx.fill();
+      }
+
+      // Easing suave quintic ease-out para desaceleração realista
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function spinWheel() {
+        if (isSpinning || wheelOptions.length < 2) return;
+        sound.unlock();
+        isSpinning = true;
+        btnSpin.disabled = true;
+        resultOverlay.classList.remove('open');
+
+        const startAngle = currentAngle;
+        const extraSpins = (6 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+        const randomOffset = Math.random() * Math.PI * 2;
+        const targetAngle = startAngle + extraSpins + randomOffset;
+        const duration = 4200 + Math.random() * 900;
+        const startTime = performance.now();
+
+        const count = wheelOptions.length;
+        const sliceAngle = (Math.PI * 2) / count;
+        const topPointerPos = -Math.PI / 2;
+
+        function getPinIndexAtTop(angle) {
+          const rel = ((topPointerPos - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          return Math.floor(rel / sliceAngle);
+        }
+
+        lastPinIndex = getPinIndexAtTop(currentAngle);
+        let prevFrameAngle = currentAngle;
+
+        function animateSpin(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = easeOutQuint(progress);
+
+          currentAngle = startAngle + (targetAngle - startAngle) * eased;
+          const angularDelta = currentAngle - prevFrameAngle;
+          prevFrameAngle = currentAngle;
+
+          const currentPin = getPinIndexAtTop(currentAngle);
+          if (currentPin !== lastPinIndex) {
+            lastPinIndex = currentPin;
+            const speedNorm = Math.min(angularDelta * 18, 1);
+            sound.playWheelTick(speedNorm);
+            pointerVelocity = -Math.max(12, speedNorm * 28);
+          }
+
+          const springK = 0.28;
+          const damping = 0.72;
+          pointerVelocity += -pointerAngle * springK;
+          pointerVelocity *= damping;
+          pointerAngle += pointerVelocity;
+          wheelPointer.style.transform = `rotate(${pointerAngle.toFixed(2)}deg)`;
+
+          drawWheel();
+
+          if (progress < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            isSpinning = false;
+            pointerAngle = 0;
+            wheelPointer.style.transform = 'rotate(0deg)';
+            btnSpin.disabled = wheelOptions.length < 2;
+
+            const winnerIndex = getPinIndexAtTop(currentAngle) % wheelOptions.length;
+            const winner = wheelOptions[winnerIndex];
+
+            winnerPill.textContent = winner.text;
+            winnerPill.style.backgroundColor = getOptionColor(winner.seed);
+            resultOverlay.classList.add('open');
+
+            sound.playWinFanfare(false);
+            launchConfetti(140);
+          }
+        }
+
+        requestAnimationFrame(animateSpin);
+      }
+
+      btnSpin.addEventListener('click', spinWheel);
+      wheelCanvas.addEventListener('click', spinWheel);
+
+      btnModalClose.addEventListener('click', () => {
+        sound.playTap(420);
+        resultOverlay.classList.remove('open');
+      });
+
+      btnModalRespin.addEventListener('click', () => {
+        resultOverlay.classList.remove('open');
+        spinWheel();
+      });
+
+      resultOverlay.addEventListener('click', (e) => {
+        if (e.target === resultOverlay) {
+          sound.playTap(420);
+          resultOverlay.classList.remove('open');
+        }
+      });
+
+      /* =========================================================================
+         5. MODO DADOS DE RPG (DOODLE VS D&D FACETADO 3D + REGRA DOS 2/3)
+         ========================================================================= */
+      const DICE_TYPES = [
+        {
+          sides: 4, label: 'd4',
+          fill: '#FF6B6B', inner: '#FF8E8E',
+          dndLight: '#9E2A36', dndMid: '#6E1923', dndDark: '#3F0C12', dndEdge: '#E8C574'
+        },
+        {
+          sides: 6, label: 'd6',
+          fill: '#FFD166', inner: '#FFE08F',
+          dndLight: '#A87426', dndMid: '#754D14', dndDark: '#472D09', dndEdge: '#F2DC9B'
+        },
+        {
+          sides: 8, label: 'd8',
+          fill: '#06D6A0', inner: '#3BE8BA',
+          dndLight: '#237A61', dndMid: '#155240', dndDark: '#0B3025', dndEdge: '#E8C574'
+        },
+        {
+          sides: 10, label: 'd10',
+          fill: '#4CC9F0', inner: '#7AD9F7',
+          dndLight: '#2A5B84', dndMid: '#193B59', dndDark: '#0E2236', dndEdge: '#E8C574'
+        },
+        {
+          sides: 12, label: 'd12',
+          fill: '#9B5DE5', inner: '#B482F0',
+          dndLight: '#5F3B8A', dndMid: '#402561', dndDark: '#26143B', dndEdge: '#E8C574'
+        },
+        {
+          sides: 20, label: 'd20',
+          fill: '#FF9F1C', inner: '#FFB84D',
+          dndLight: '#2E384D', dndMid: '#1C2331', dndDark: '#0F131C', dndEdge: '#F2DC9B'
+        },
+        {
+          sides: 100, label: 'd100',
+          fill: '#F15BB5', inner: '#F685C9',
+          dndLight: '#596375', dndMid: '#394150', dndDark: '#1F242E', dndEdge: '#F2DC9B'
+        }
+      ];
+
+      let selectedDie = DICE_TYPES[5]; // Inicia no clássico d20
+      let diceCount = 1;
+      let currentDiceValues = [20];
+      let isRollingDice = false;
+
+      const diceSelectorBar = document.getElementById('dice-selector');
+      const qtyMinus = document.getElementById('qty-minus');
+      const qtyPlus = document.getElementById('qty-plus');
+      const qtyLabel = document.getElementById('qty-label');
+      const diceArena = document.getElementById('dice-arena');
+      const diceStageGrid = document.getElementById('dice-stage-grid');
+      const totalBadge = document.getElementById('total-badge');
+      const totalValue = document.getElementById('total-value');
+      const btnRoll = document.getElementById('btn-roll');
+
+      /**
+       * Gera SVG vetorial perfeitamente simétrico para cada poliedro de RPG:
+       * - No Tema Divertido: traço doodle grosso e cores vibrantes
+       * - No Tema Sério (D&D): sombreamento 3D faceta por faceta (luz, meio-tom e sombra),
+       *   arestas chanfradas em ouro/latão e número gravado em fonte serifada Cinzel.
+       */
+      function createDieSVG(dieObj, displayValue, sizePx) {
+        const serious = isSeriousTheme();
+        const sides = dieObj.sides;
+        const strokeW = serious ? (sizePx > 80 ? 2.6 : 2.0) : (sizePx > 80 ? 4.4 : 3.2);
+        const innerStrokeW = serious ? (sizePx > 80 ? 1.8 : 1.4) : (sizePx > 80 ? 2.8 : 2.1);
+
+        const edgeColor = serious ? dieObj.dndEdge : '#1A1A2E';
+        const textColor = serious ? '#F7EAD0' : '#1A1A2E';
+        const fontFamily = serious ? 'Cinzel, Georgia, serif' : 'Fredoka, sans-serif';
+        const fontWeight = serious ? '800' : '700';
+
+        const cLight = serious ? dieObj.dndLight : dieObj.fill;
+        const cMid = serious ? dieObj.dndMid : dieObj.fill;
+        const cDark = serious ? dieObj.dndDark : dieObj.fill;
+        const cCenter = serious ? dieObj.dndLight : dieObj.inner;
+
+        const strVal = String(displayValue);
+        const digitCount = strVal.length;
+
+        let fontSize = 20;
+        let textY = 56;
+
+        switch (sides) {
+          case 4:
+            fontSize = digitCount >= 2 ? 17.5 : 20.5;
+            textY = 67;
+            break;
+          case 6:
+            fontSize = digitCount >= 2 ? 24 : 28;
+            textY = 59;
+            break;
+          case 8:
+            fontSize = digitCount >= 2 ? 16.5 : 20.5;
+            textY = 61;
+            break;
+          case 10:
+            fontSize = digitCount >= 2 ? 16.5 : 20.5;
+            textY = 56;
+            break;
+          case 12:
+            fontSize = digitCount >= 2 ? 17.5 : 21.5;
+            textY = 57;
+            break;
+          case 20:
+            fontSize = digitCount >= 2 ? 16 : 20;
+            textY = 61;
+            break;
+          case 100:
+            fontSize = digitCount === 3 ? 16.5 : (digitCount === 2 ? 21 : 25);
+            textY = 56.5;
+            break;
+        }
+
+        let geometry = '';
+
+        switch (sides) {
+          case 4:
+            geometry = `
+              <polygon points="50,9 92,84 8,84" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,9 8,84 26,74 50,31" fill="${cLight}"/>
+                <polygon points="8,84 92,84 74,74 26,74" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,31 74,74 26,74" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="9" x2="50" y2="31" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="92" y1="84" x2="74" y2="74" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="8" y1="84" x2="26" y2="74" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+
+          case 6:
+            geometry = `
+              <rect x="11" y="11" width="78" height="78" rx="${serious ? 14 : 18}" fill="${cDark}" stroke="${edgeColor}" stroke-width="${strokeW}"/>
+              ${serious ? `
+                <polygon points="14,14 86,14 78,22 22,22" fill="${cLight}"/>
+                <polygon points="14,14 22,22 22,78 14,86" fill="${cMid}"/>
+              ` : ''}
+              <rect x="22" y="22" width="56" height="56" rx="${serious ? 9 : 12}" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}"/>
+            `;
+            break;
+
+          case 8:
+            geometry = `
+              <polygon points="50,7 91,50 50,93 9,50" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,7 9,50 23,67 50,24" fill="${cLight}"/>
+                <polygon points="50,93 91,50 77,67" fill="${cDark}"/>
+                <polygon points="50,93 77,67 23,67" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,24 77,67 23,67" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="7" x2="50" y2="24" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="91" y1="50" x2="77" y2="67" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="9" y1="50" x2="23" y2="67" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="93" x2="77" y2="67" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="93" x2="23" y2="67" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+
+          case 10:
+            geometry = `
+              <polygon points="50,6 90,44 50,94 10,44" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,6 10,44 27,47 50,23" fill="${cLight}"/>
+                <polygon points="50,94 90,44 73,47 50,74" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,23 73,47 50,74 27,47" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="6" x2="50" y2="23" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="90" y1="44" x2="73" y2="47" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="10" y1="44" x2="27" y2="47" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="94" x2="50" y2="74" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+
+          case 12:
+            geometry = `
+              <polygon points="50,7 75,15 91,37 91,63 75,85 50,93 25,85 9,63 9,37 25,15" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,7 25,15 9,37 25,41 50,23" fill="${cLight}"/>
+                <polygon points="75,85 50,93 25,85 34,71 66,71" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,23 75,41 66,71 34,71 25,41" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="7" x2="50" y2="23" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="91" y1="37" x2="75" y2="41" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="75" y1="85" x2="66" y2="71" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="25" y1="85" x2="34" y2="71" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="9" y1="37" x2="25" y2="41" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+
+          case 20:
+            geometry = `
+              <polygon points="50,7 88,28 88,72 50,93 12,72 12,28" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,7 88,28 50,24" fill="${cLight}"/>
+                <polygon points="50,7 12,28 50,24" fill="${cLight}"/>
+                <polygon points="50,93 88,72 76,68" fill="${cDark}"/>
+                <polygon points="50,93 12,72 24,68" fill="${cDark}"/>
+                <polygon points="50,93 76,68 24,68" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,24 76,68 24,68" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="7" x2="50" y2="24" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="88" y1="28" x2="50" y2="24" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="88" y1="28" x2="76" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="88" y1="72" x2="76" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="93" x2="76" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="93" x2="24" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="12" y1="72" x2="24" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="12" y1="28" x2="24" y2="68" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="12" y1="28" x2="50" y2="24" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+
+          case 100:
+            geometry = `
+              <polygon points="50,6 72,12 88,28 94,50 88,72 72,88 50,94 28,88 12,72 6,50 12,28 28,12" fill="${cMid}" stroke="${edgeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              ${serious ? `
+                <polygon points="50,6 28,12 12,28 22,41 32,26 50,20" fill="${cLight}"/>
+                <polygon points="88,72 72,88 50,94 28,88 32,74 50,80 68,74 78,59" fill="${cDark}"/>
+              ` : ''}
+              <polygon points="50,20 68,26 78,41 78,59 68,74 50,80 32,74 22,59 22,41 32,26" fill="${cCenter}" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linejoin="round"/>
+              <line x1="50" y1="6" x2="50" y2="20" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="88" y1="28" x2="78" y2="41" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="88" y1="72" x2="78" y2="59" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="50" y1="94" x2="50" y2="80" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="12" y1="72" x2="22" y2="59" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+              <line x1="12" y1="28" x2="22" y2="41" stroke="${edgeColor}" stroke-width="${innerStrokeW}" stroke-linecap="round"/>
+            `;
+            break;
+        }
+
+        return `
+          <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 100 100" fill="none">
+            ${geometry}
+            <text
+              x="50"
+              y="${textY}"
+              text-anchor="middle"
+              font-family="${fontFamily}"
+              font-weight="${fontWeight}"
+              font-size="${fontSize}"
+              fill="${textColor}"
+            >${displayValue}</text>
+          </svg>
+        `;
+      }
+
+      // Renderiza barra superior dos 7 tipos de dados
+      function renderDiceSelector() {
+        diceSelectorBar.innerHTML = '';
+        DICE_TYPES.forEach((die) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'die-type-btn' + (die.sides === selectedDie.sides ? ' active' : '');
+          btn.innerHTML = `
+            ${createDieSVG(die, die.sides, 42)}
+            <span>${die.label}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (isRollingDice) return;
+            sound.playTap(560);
+            selectedDie = die;
+            currentDiceValues = Array(diceCount).fill(die.sides);
+            resetArenaVisuals();
+            renderDiceSelector();
+            renderDiceStage('idle');
+          });
+          diceSelectorBar.appendChild(btn);
+        });
+      }
+
+      function updateQuantity(delta) {
+        if (isRollingDice) return;
+        const next = Math.max(1, Math.min(8, diceCount + delta));
+        if (next === diceCount) return;
+        sound.playTap(delta > 0 ? 620 : 440);
+        diceCount = next;
+        qtyLabel.textContent = `${diceCount}x`;
+        qtyMinus.disabled = diceCount <= 1;
+        qtyPlus.disabled = diceCount >= 8;
+
+        currentDiceValues = Array(diceCount).fill(selectedDie.sides);
+        resetArenaVisuals();
+        renderDiceStage('idle');
+      }
+
+      qtyMinus.addEventListener('click', () => updateQuantity(-1));
+      qtyPlus.addEventListener('click', () => updateQuantity(1));
+
+      function resetArenaVisuals() {
+        diceArena.classList.remove('victory-glow', 'crit-glow');
+        totalBadge.classList.add('hidden');
+        totalBadge.classList.remove('win');
+      }
+
+      function getDieDisplaySize() {
+        if (diceCount === 1) return 176;
+        if (diceCount === 2) return 134;
+        if (diceCount <= 4) return 108;
+        return 88;
+      }
+
+      function renderDiceStage(state = 'idle') {
+        const sizePx = getDieDisplaySize();
+        diceStageGrid.innerHTML = currentDiceValues
+          .map((val) => {
+            let cls = 'die-figure';
+            if (state === 'rolling') cls += ' rolling';
+            else if (state === 'win') cls += ' landed-win';
+            else if (state === 'normal') cls += ' landed-normal';
+
+            return `<div class="${cls}">${createDieSVG(selectedDie, val, sizePx)}</div>`;
+          })
+          .join('');
+      }
+
+      function rollDice() {
+        if (isRollingDice) return;
+        sound.unlock();
+        isRollingDice = true;
+        btnRoll.disabled = true;
+        resetArenaVisuals();
+
+        const sides = selectedDie.sides;
+        const count = diceCount;
+
+        const finalValues = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+
+        const totalDuration = 780;
+        const stepInterval = 65;
+        let elapsed = 0;
+
+        const tumbleTimer = setInterval(() => {
+          elapsed += stepInterval;
+          currentDiceValues = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+          renderDiceStage('rolling');
+          sound.playDiceClack(1 - (elapsed / totalDuration) * 0.45);
+
+          if (elapsed >= totalDuration) {
+            clearInterval(tumbleTimer);
+            isRollingDice = false;
+            btnRoll.disabled = false;
+            currentDiceValues = finalValues;
+
+            // Cálculo da regra dos 2/3
+            const sum = finalValues.reduce((acc, v) => acc + v, 0);
+            const maxPossible = count * sides;
+            const twoThirdsThreshold = (2 / 3) * maxPossible;
+            const isVictory = sum >= twoThirdsThreshold;
+            const isCrit = sum === maxPossible;
+
+            renderDiceStage(isVictory ? 'win' : 'normal');
+
+            if (count > 1) {
+              totalValue.textContent = `${sum} / ${maxPossible}`;
+              totalBadge.classList.remove('hidden');
+              totalBadge.classList.toggle('win', isVictory);
+            }
+
+            if (isVictory) {
+              diceArena.classList.add(isCrit ? 'crit-glow' : 'victory-glow');
+              sound.playWinFanfare(isCrit);
+              launchConfetti(isCrit ? 170 : 115);
+            } else {
+              // Abaixo de 2/3: SEM confetes e feedback sonoro neutro
+              sound.playNeutralLand();
+            }
+          }
+        }, stepInterval);
+      }
+
+      btnRoll.addEventListener('click', rollDice);
+      diceArena.addEventListener('click', rollDice);
+      diceArena.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          rollDice();
+        }
+      });
+
+      /* =========================================================================
+         6. ALTERNÂNCIA DE TEMA INSTANTÂNEA (DOODLE <-> SÉRIO)
+         ========================================================================= */
+      function toggleTheme() {
+        currentTheme = isSeriousTheme() ? 'doodle' : 'serious';
+        document.body.classList.toggle('theme-serious', isSeriousTheme());
+        sound.playTap(isSeriousTheme() ? 420 : 640);
+
+        updatePointerArt();
+        renderChips();
+        drawWheel();
+        renderDiceSelector();
+        renderDiceStage('idle');
+      }
+
+      btnTheme.addEventListener('click', toggleTheme);
+
+      // Inicialização Geral
+      updatePointerArt();
+      renderChips();
+      resizeWheelCanvas();
+      drawWheel();
+      qtyMinus.disabled = true;
+      renderDiceSelector();
+      renderDiceStage('idle');
+    })();
+  </script>
+</body>
+</html>
