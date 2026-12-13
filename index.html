@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Roleta & Dados RPG</title>
   <meta name="application-name" content="Roleta &amp; Dados" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Roleta &amp; Dados" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0D1015" />
+  <meta id="meta-theme-color" name="theme-color" content="#0D1015" />
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -31,8 +31,8 @@
       --accent-mint: #06D6A0;
       --accent-blue: #4CC9F0;
       --accent-purple: #9B5DE5;
-      --border-w: 3px;
-      --shadow-offset: 6px;
+      --border-w: 2.5px;
+      --shadow-offset: 5px;
     }
 
     /* ================= PALETA TEMA SÉRIO (D&D + ROLETA REALISTA) ================= */
@@ -63,17 +63,29 @@
       user-select: text;
     }
 
-    html, body {
+    /* Escala global reduzida em ~15% (equivalente a Cmd - no navegador) */
+    html {
+      font-size: 85%;
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
       min-height: 100dvh;
       font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
       color: var(--ink);
       background-color: var(--bg-cream);
-      background-image: radial-gradient(var(--bg-dot) 1.75px, transparent 1.75px);
-      background-size: 24px 24px;
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
       overflow-x: hidden;
+      overflow-y: auto;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
@@ -82,7 +94,7 @@
       background-image:
         radial-gradient(circle at 50% 0%, rgba(200, 164, 93, 0.08) 0%, transparent 60%),
         radial-gradient(rgba(200, 164, 93, 0.09) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px;
+      background-size: 100% 100%, 24px 24px;
     }
 
     /* Confetti Full-Screen Canvas */
@@ -95,7 +107,7 @@
       z-index: 9999;
     }
 
-    /* Header Compacto Icon-First */
+    /* Header Compacto Icon-First com Safe Area para Mobile/PWA */
     header {
       position: sticky;
       top: 0;
@@ -103,8 +115,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      max-width: 1040px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+      width: 100%;
+      max-width: 900px;
       margin: 0 auto;
       pointer-events: none;
     }
@@ -113,17 +126,17 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .nav-btn {
       pointer-events: auto;
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
       background: var(--card-bg);
       border: var(--border-w) solid var(--ink);
-      box-shadow: 0 4px 0 var(--ink);
+      box-shadow: 0 3.5px 0 var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -131,13 +144,18 @@
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.25s ease, border-color 0.25s ease;
     }
 
+    .nav-btn svg {
+      width: 23px;
+      height: 23px;
+    }
+
     .nav-btn:hover {
       transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 6px 0 var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
     }
 
     .nav-btn:active {
-      transform: translateY(3px) scale(0.96);
+      transform: translateY(2.5px) scale(0.96);
       box-shadow: 0 1px 0 var(--ink);
     }
 
@@ -155,12 +173,12 @@
     body.theme-serious .nav-btn {
       border-width: 1.5px;
       border-color: var(--brass);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(232, 207, 150, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(232, 207, 150, 0.15);
       background: linear-gradient(180deg, #1E2532 0%, #131720 100%);
     }
 
     body.theme-serious .nav-btn:hover {
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), 0 0 12px rgba(200, 164, 93, 0.22);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 10px rgba(200, 164, 93, 0.22);
     }
 
     body.theme-serious .nav-btn.muted {
@@ -172,38 +190,38 @@
     /* Alternador Pill de 2 Ícones (Doodle <-> Sério) */
     .theme-pill-toggle {
       position: relative;
-      height: 54px;
-      padding: 4px;
-      border-radius: 18px;
+      height: 46px;
+      padding: 3.5px;
+      border-radius: 15px;
       background: var(--card-bg);
-      border: 3px solid var(--ink);
-      box-shadow: 0 4px 0 var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3.5px 0 var(--ink);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3.5px;
       cursor: pointer;
       transition: all 0.25s ease;
     }
 
     .theme-pill-toggle:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 0 var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
     }
 
     .theme-pill-toggle:active {
       transform: translateY(2px);
-      box-shadow: 0 2px 0 var(--ink);
+      box-shadow: 0 1.5px 0 var(--ink);
     }
 
     .theme-pill-thumb {
       position: absolute;
-      top: 4px;
-      left: 4px;
-      width: 42px;
-      height: 40px;
-      border-radius: 12px;
+      top: 3.5px;
+      left: 3.5px;
+      width: 35px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--accent-yellow);
-      border: 2.5px solid var(--ink);
+      border: 2px solid var(--ink);
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease;
       z-index: 1;
     }
@@ -212,28 +230,33 @@
       border-width: 1.5px;
       border-color: var(--brass);
       background: #11151D;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
     }
 
     body.theme-serious .theme-pill-thumb {
-      transform: translateX(46px);
-      width: 44px;
-      height: 43px;
+      transform: translateX(39px);
+      width: 37px;
+      height: 36px;
       border-width: 1.5px;
       border-color: var(--brass-light);
       background: linear-gradient(135deg, #2D3748 0%, #1A202C 100%);
-      box-shadow: 0 0 10px rgba(200, 164, 93, 0.35);
+      box-shadow: 0 0 8px rgba(200, 164, 93, 0.35);
     }
 
     .theme-pill-icon {
       position: relative;
       z-index: 2;
-      width: 42px;
-      height: 40px;
+      width: 35px;
+      height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .theme-pill-icon svg {
+      width: 20px;
+      height: 20px;
     }
 
     body:not(.theme-serious) .theme-pill-icon[data-mode="serious"] {
@@ -246,10 +269,11 @@
 
     /* Views Container */
     main {
-      max-width: 1040px;
+      width: 100%;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 8px 20px 36px;
-      min-height: calc(100dvh - 82px);
+      padding: 6px 14px max(24px, calc(16px + env(safe-area-inset-bottom)));
+      min-height: calc(100dvh - 68px);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -258,6 +282,7 @@
     .view {
       display: none;
       width: 100%;
+      max-width: 100%;
       animation: viewPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
@@ -270,7 +295,7 @@
     @keyframes viewPopIn {
       from {
         opacity: 0;
-        transform: translateY(14px) scale(0.96);
+        transform: translateY(12px) scale(0.96);
       }
       to {
         opacity: 1;
@@ -282,32 +307,33 @@
     .home-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
+      gap: 22px;
       width: 100%;
-      max-width: 780px;
+      max-width: 660px;
       margin: auto;
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 620px) {
       .home-grid {
         grid-template-columns: 1fr;
-        max-width: 380px;
-        gap: 22px;
+        max-width: 320px;
+        gap: 16px;
       }
     }
 
     .hero-card {
       position: relative;
+      width: 100%;
       background: var(--card-bg);
-      border: 3.5px solid var(--ink);
-      border-radius: 34px;
-      padding: 32px 24px 26px;
-      box-shadow: 0 9px 0 var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      padding: 24px 18px 20px;
+      box-shadow: 0 7px 0 var(--ink);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       cursor: pointer;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.3s ease, border-color 0.3s ease;
     }
@@ -321,24 +347,24 @@
     }
 
     .hero-card:hover {
-      transform: translateY(-7px) rotate(-1.2deg) scale(1.025);
-      box-shadow: 0 15px 0 var(--ink);
+      transform: translateY(-6px) rotate(-1.2deg) scale(1.02);
+      box-shadow: 0 12px 0 var(--ink);
     }
 
     .hero-card.dice-card:hover {
-      transform: translateY(-7px) rotate(1.2deg) scale(1.025);
+      transform: translateY(-6px) rotate(1.2deg) scale(1.02);
     }
 
     .hero-card:active {
-      transform: translateY(4px) scale(0.97);
-      box-shadow: 0 4px 0 var(--ink);
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 3px 0 var(--ink);
     }
 
     body.theme-serious .hero-card {
       border-width: 1.5px;
       border-color: var(--brass);
-      border-radius: 26px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(232, 207, 150, 0.16);
+      border-radius: 22px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(232, 207, 150, 0.16);
     }
 
     body.theme-serious .hero-card.wheel-card {
@@ -351,18 +377,38 @@
 
     body.theme-serious .hero-card:hover,
     body.theme-serious .hero-card.dice-card:hover {
-      transform: translateY(-6px) scale(1.02);
+      transform: translateY(-5px) scale(1.02);
       border-color: var(--brass-light);
-      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 24px rgba(200, 164, 93, 0.22);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.78), 0 0 20px rgba(200, 164, 93, 0.22);
     }
 
     .doodle-float {
-      width: 190px;
-      height: 190px;
+      width: 158px;
+      height: 158px;
       display: flex;
       align-items: center;
       justify-content: center;
       animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+
+    .doodle-float svg {
+      width: 156px;
+      height: 156px;
+    }
+
+    @media (max-width: 620px) {
+      .hero-card {
+        padding: 18px 16px 16px;
+        gap: 10px;
+      }
+      .doodle-float {
+        width: 132px;
+        height: 132px;
+      }
+      .doodle-float svg {
+        width: 130px;
+        height: 130px;
+      }
     }
 
     .dice-card .doodle-float {
@@ -389,7 +435,7 @@
 
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(1.5deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
     }
 
     @keyframes wiggleBounce {
@@ -398,28 +444,28 @@
     }
 
     .hero-label {
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       color: var(--ink);
       background: #FFFFFF;
-      padding: 6px 26px;
+      padding: 5px 22px;
       border-radius: 999px;
-      border: 3px solid var(--ink);
-      box-shadow: 0 4px 0 var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3.5px 0 var(--ink);
       transition: all 0.25s ease;
     }
 
     body.theme-serious .hero-label {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--brass-light);
       background: linear-gradient(180deg, #1E2430 0%, #12161F 100%);
       border-width: 1.5px;
       border-color: var(--brass);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
     }
 
     /* ================= SHARED BUTTONS & CARDS ================= */
@@ -428,25 +474,25 @@
       font-weight: 700;
       color: var(--ink);
       background: var(--accent-yellow);
-      border: 3px solid var(--ink);
-      border-radius: 20px;
-      box-shadow: 0 5px 0 var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 17px;
+      box-shadow: 0 4px 0 var(--ink);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.15s ease, background 0.25s ease, border-color 0.25s ease;
     }
 
     .tactile-btn:hover:not(:disabled) {
       transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 7px 0 var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
     }
 
     .tactile-btn:active:not(:disabled) {
-      transform: translateY(3px) scale(0.97);
-      box-shadow: 0 2px 0 var(--ink);
+      transform: translateY(2.5px) scale(0.97);
+      box-shadow: 0 1.5px 0 var(--ink);
     }
 
     .tactile-btn:disabled {
@@ -457,29 +503,36 @@
     body.theme-serious .tactile-btn {
       border-width: 1.5px;
       border-color: var(--brass);
-      border-radius: 14px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       color: #F5EEDB;
     }
 
     body.theme-serious .tactile-btn:hover:not(:disabled) {
       border-color: var(--brass-light);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(200, 164, 93, 0.25);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.65), 0 0 12px rgba(200, 164, 93, 0.25);
     }
 
-    /* ================= WHEEL VIEW ================= */
+    /* ================= WHEEL VIEW (1 OU 2 ROLETAS) ================= */
     .wheel-layout {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
+      gap: 20px;
       width: 100%;
+      max-width: 100%;
       align-items: center;
     }
 
-    @media (max-width: 840px) {
+    .wheel-layout.dual-mode {
+      grid-template-columns: 1fr;
+      max-width: 720px;
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
       .wheel-layout {
         grid-template-columns: 1fr;
-        gap: 22px;
+        gap: 12px;
       }
     }
 
@@ -487,65 +540,204 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* Seletor 1x / 2x Roletas */
+    .wheel-count-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 3.5px 0 var(--ink);
+      transition: all 0.25s ease;
+    }
+
+    body.theme-serious .wheel-count-bar {
+      background: #151A23;
+      border-width: 1.5px;
+      border-color: var(--slate-border);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .wheel-count-opt {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .wheel-count-opt.active {
+      background: var(--accent-yellow);
+      border-color: var(--ink);
+    }
+
+    body.theme-serious .wheel-count-opt {
+      font-family: 'Cinzel', Georgia, serif;
+      color: #A89F8B;
+    }
+
+    body.theme-serious .wheel-count-opt.active {
+      background: linear-gradient(180deg, #2D2618 0%, #1C1810 100%);
+      border-color: var(--brass-light);
+      color: var(--brass-light);
+    }
+
+    /* Palco das Roletas (1 ou 2 lado a lado sem nunca cortar) */
+    .wheels-pair-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+      padding-top: 10px;
+    }
+
+    .wheel-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 1;
+      min-width: 0;
     }
 
     .wheel-wrapper {
       position: relative;
-      width: min(86vw, 410px);
-      height: min(86vw, 410px);
+      width: min(76vw, 340px);
+      height: min(76vw, 340px);
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: width 0.25s ease, height 0.25s ease;
     }
 
-    #wheel-canvas {
+    @media (max-width: 820px) {
+      .wheel-wrapper {
+        width: min(63vw, 255px);
+        height: min(63vw, 255px);
+      }
+    }
+
+    /* Tamanho ajustado quando 2 roletas estão ativas simultaneamente */
+    .wheels-pair-row.is-dual {
+      gap: 10px;
+    }
+
+    .wheels-pair-row.is-dual .wheel-wrapper {
+      width: min(42vw, 285px);
+      height: min(42vw, 285px);
+    }
+
+    @media (max-width: 520px) {
+      .wheels-pair-row.is-dual {
+        gap: 8px;
+      }
+      .wheels-pair-row.is-dual .wheel-wrapper {
+        width: min(43vw, 175px);
+        height: min(43vw, 175px);
+      }
+    }
+
+    .wheel-canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
       cursor: pointer;
-      filter: drop-shadow(0 9px 0 var(--ink));
+      filter: drop-shadow(0 7px 0 var(--ink));
       transition: transform 0.15s ease, filter 0.3s ease;
     }
 
-    body.theme-serious #wheel-canvas {
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.8));
+    body.theme-serious .wheel-canvas {
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.8));
     }
 
-    #wheel-canvas:active {
+    .wheel-canvas:active {
       transform: scale(0.99);
     }
 
     /* Ponteiro superior com pivô para rebote físico */
-    #wheel-pointer {
+    .wheel-pointer {
       position: absolute;
-      top: -18px;
+      top: -14px;
       left: 50%;
-      width: 52px;
-      height: 60px;
-      margin-left: -26px;
-      transform-origin: 50% 16px;
+      width: 42px;
+      height: 48px;
+      margin-left: -21px;
+      transform-origin: 50% 13px;
       z-index: 15;
       pointer-events: none;
-      filter: drop-shadow(0 4px 0 var(--ink));
+      filter: drop-shadow(0 3.5px 0 var(--ink));
     }
 
-    body.theme-serious #wheel-pointer {
-      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.75));
+    .wheels-pair-row.is-dual .wheel-pointer {
+      top: -11px;
+      width: 32px;
+      height: 38px;
+      margin-left: -16px;
+      transform-origin: 50% 10px;
+    }
+
+    body.theme-serious .wheel-pointer {
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.75));
+    }
+
+    .wheel-badge-tag {
+      display: none;
+      padding: 2px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--card-bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .wheels-pair-row.is-dual .wheel-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.theme-serious .wheel-badge-tag {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1px;
+      border-color: var(--brass);
+      color: var(--brass-light);
     }
 
     .spin-cta {
-      padding: 14px 38px;
-      font-size: 1.45rem;
+      padding: 11px 32px;
+      font-size: 1.35rem;
       border-radius: 999px;
       background: var(--accent-mint);
+    }
+
+    .spin-cta svg {
+      width: 22px;
+      height: 22px;
     }
 
     body.theme-serious .spin-cta {
       font-family: 'Cinzel', Georgia, serif;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       background: linear-gradient(180deg, #277961 0%, #174D3D 100%);
       border-radius: 999px;
     }
@@ -553,15 +745,15 @@
     /* Painel de Opções da Roleta */
     .options-panel {
       background: var(--card-bg);
-      border: 3px solid var(--ink);
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 7px 0 var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 6px 0 var(--ink);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       margin: 0 auto;
       transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
@@ -569,34 +761,84 @@
     body.theme-serious .options-panel {
       border-width: 1.5px;
       border-color: var(--slate-border);
-      border-radius: 20px;
+      border-radius: 18px;
       background: linear-gradient(180deg, #191F2A 0%, #12161E 100%);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(200, 164, 93, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(200, 164, 93, 0.12);
+    }
+
+    /* Seletor de qual roleta editar quando em modo 2x */
+    .wheel-edit-tabs {
+      display: none;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .wheel-edit-tabs.visible {
+      display: flex;
+    }
+
+    .wheel-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: #F4F1EA;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .wheel-tab-btn.active {
+      background: var(--accent-yellow);
+      box-shadow: 0 2.5px 0 var(--ink);
+    }
+
+    body.theme-serious .wheel-tab-btn {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1px;
+      border-color: #2E3748;
+      background: #10141C;
+      color: #9A917E;
+    }
+
+    body.theme-serious .wheel-tab-btn.active {
+      background: linear-gradient(180deg, #2D2618 0%, #1C1810 100%);
+      border-color: var(--brass-light);
+      color: var(--brass-light);
+      box-shadow: none;
     }
 
     .add-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      width: 100%;
     }
 
     .doodle-input {
       flex: 1;
       min-width: 0;
-      height: 52px;
+      height: 44px;
       line-height: normal;
-      padding: 0 16px;
+      padding: 0 13px;
       margin: 0;
       box-sizing: border-box;
       font-family: inherit;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: var(--ink);
       background: #FFFDF7;
-      border: 3px solid var(--ink);
-      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      border-radius: 13px;
       outline: none;
-      box-shadow: inset 0 3px 0 rgba(26, 26, 46, 0.08);
+      box-shadow: inset 0 2px 0 rgba(26, 26, 46, 0.08);
       transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
     }
 
@@ -604,34 +846,39 @@
     .doodle-input:active {
       background: #FFFFFF;
       transform: none;
-      padding: 0 16px;
-      height: 52px;
-      box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.45), inset 0 2px 0 rgba(26, 26, 46, 0.06);
+      padding: 0 13px;
+      height: 44px;
+      box-shadow: 0 0 0 2.5px rgba(76, 201, 240, 0.45), inset 0 2px 0 rgba(26, 26, 46, 0.06);
     }
 
     body.theme-serious .doodle-input {
       background: #0D1016;
       border-width: 1.5px;
       border-color: #323D50;
-      border-radius: 12px;
+      border-radius: 10px;
       color: #F2EAD7;
       font-size: 1rem;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
     }
 
     body.theme-serious .doodle-input:focus,
     body.theme-serious .doodle-input:active {
       background: #11151D;
       border-color: var(--brass);
-      box-shadow: 0 0 0 3px rgba(200, 164, 93, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 0 2.5px rgba(200, 164, 93, 0.22), inset 0 2px 5px rgba(0, 0, 0, 0.65);
     }
 
     .icon-square-btn {
-      width: 52px;
-      height: 52px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
-      border-radius: 16px;
+      border-radius: 13px;
       padding: 0;
+    }
+
+    .icon-square-btn svg {
+      width: 21px;
+      height: 21px;
     }
 
     .icon-square-btn.add-btn {
@@ -644,7 +891,7 @@
     }
 
     body.theme-serious .icon-square-btn {
-      border-radius: 12px;
+      border-radius: 10px;
     }
 
     body.theme-serious .icon-square-btn.add-btn {
@@ -660,14 +907,14 @@
     .chips-container {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
-      max-height: 270px;
+      gap: 7px;
+      max-height: 170px;
       overflow-y: auto;
-      padding: 4px 2px;
+      padding: 2px;
     }
 
     .chips-container::-webkit-scrollbar {
-      width: 6px;
+      width: 5px;
     }
     .chips-container::-webkit-scrollbar-thumb {
       background: #D5CEBC;
@@ -681,22 +928,22 @@
     .option-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 10px 7px 12px;
+      gap: 6px;
+      padding: 5px 8px 5px 10px;
       background: #FFFDF7;
-      border: 2.5px solid var(--ink);
+      border: 2px solid var(--ink);
       border-radius: 999px;
-      box-shadow: 0 3px 0 var(--ink);
+      box-shadow: 0 2.5px 0 var(--ink);
       font-weight: 600;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       animation: chipPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     body.theme-serious .option-chip {
       background: #11151E;
-      border-width: 1.5px;
+      border-width: 1px;
       border-color: #2E3748;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
       color: #EAE0CA;
       font-size: 0.92rem;
     }
@@ -707,34 +954,34 @@
     }
 
     .chip-dot {
-      width: 15px;
-      height: 15px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      border: 2px solid var(--ink);
+      border: 1.5px solid var(--ink);
       flex-shrink: 0;
     }
 
     body.theme-serious .chip-dot {
-      border-width: 1.5px;
+      border-width: 1px;
       border-color: var(--brass);
     }
 
     .chip-text {
-      max-width: 150px;
+      max-width: 130px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .chip-del {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      border: 2px solid var(--ink);
+      border: 1.5px solid var(--ink);
       background: #FF6B6B;
       color: #FFFFFF;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -755,7 +1002,7 @@
       transform: scale(1.15);
     }
 
-    /* Modal / Banner de Resultado da Roleta */
+    /* Modal Festivo de Resultado da Roleta */
     .result-overlay {
       position: fixed;
       inset: 0;
@@ -765,7 +1012,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     body.theme-serious .result-overlay {
@@ -785,17 +1032,17 @@
 
     .result-modal {
       background: #FFFFFF;
-      border: 4px solid var(--ink);
-      border-radius: 34px;
-      padding: 30px 28px;
-      box-shadow: 0 12px 0 var(--ink);
-      max-width: 400px;
+      border: 3.5px solid var(--ink);
+      border-radius: 28px;
+      padding: 24px 22px;
+      box-shadow: 0 10px 0 var(--ink);
+      max-width: 350px;
       width: 100%;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       animation: modalBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -803,8 +1050,8 @@
       background: linear-gradient(180deg, #1C222E 0%, #11151D 100%);
       border-width: 2px;
       border-color: var(--brass);
-      border-radius: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(200, 164, 93, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 26px rgba(200, 164, 93, 0.2);
     }
 
     @keyframes modalBounce {
@@ -812,90 +1059,102 @@
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
+    .winners-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
     .winner-pill {
       width: 100%;
-      padding: 18px 20px;
-      border-radius: 22px;
-      border: 3px solid var(--ink);
-      box-shadow: 0 5px 0 var(--ink);
-      font-size: 2rem;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      font-size: 1.75rem;
       font-weight: 700;
       word-break: break-word;
       color: var(--ink);
+    }
+
+    .winners-stack.dual .winner-pill {
+      padding: 11px 14px;
+      font-size: 1.45rem;
     }
 
     body.theme-serious .winner-pill {
       font-family: 'Cinzel', Georgia, serif;
       border-width: 1.5px;
       border-color: var(--brass-light);
-      border-radius: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.55);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px rgba(0, 0, 0, 0.55);
       color: #FFFDF7;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
     }
 
     .modal-actions {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
       justify-content: center;
     }
 
-    /* ================= DICE VIEW ================= */
+    /* ================= DICE VIEW (ATÉ 2 TIPOS DIFERENTES DE DADOS) ================= */
     .dice-layout {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 14px;
       width: 100%;
-      max-width: 680px;
+      max-width: 600px;
     }
 
-    /* Seletor de tipos de dados RPG */
+    /* Seletor dos 7 Dados Padrão de RPG */
     .dice-selector-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
     .die-type-btn {
       background: var(--card-bg);
-      border: 3px solid var(--ink);
-      border-radius: 20px;
-      box-shadow: 0 4px 0 var(--ink);
-      padding: 8px 12px;
-      min-width: 72px;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 3.5px 0 var(--ink);
+      padding: 6px 9px;
+      min-width: 60px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--ink);
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.25s ease, border-color 0.25s ease;
     }
 
     .die-type-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 7px 0 var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 5.5px 0 var(--ink);
     }
 
     .die-type-btn.active {
       background: var(--accent-yellow);
-      transform: translateY(-3px) scale(1.05);
-      box-shadow: 0 7px 0 var(--ink);
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 5.5px 0 var(--ink);
     }
 
     body.theme-serious .die-type-btn {
       background: linear-gradient(180deg, #1B212D 0%, #12161F 100%);
       border-width: 1.5px;
       border-color: #2E3748;
-      border-radius: 14px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
       color: #B8B09C;
       font-family: 'Cinzel', Georgia, serif;
       letter-spacing: 0.04em;
@@ -910,19 +1169,126 @@
       background: linear-gradient(180deg, #2D2618 0%, #1C1810 100%);
       border-color: var(--brass-light);
       color: var(--brass-light);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), 0 0 14px rgba(200, 164, 93, 0.28);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), 0 0 12px rgba(200, 164, 93, 0.28);
+    }
+
+    /* Barra de Controle: Grupos de Dados (1 ou 2 tipos) + Quantidade */
+    .dice-controls-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .dice-groups-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dice-group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--card-bg);
+      box-shadow: 0 3.5px 0 var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .dice-group-pill.selected {
+      background: var(--accent-yellow);
+      transform: translateY(-1px);
+    }
+
+    body.theme-serious .dice-group-pill {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1.5px;
+      border-color: var(--slate-border);
+      background: #151A23;
+      color: #B8B09C;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    body.theme-serious .dice-group-pill.selected {
+      background: linear-gradient(180deg, #2D2618 0%, #1C1810 100%);
+      border-color: var(--brass-light);
+      color: var(--brass-light);
+    }
+
+    .remove-second-die {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: #FF6B6B;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+
+    body.theme-serious .remove-second-die {
+      border-color: #8E3A44;
+      background: #5E2129;
+      color: #FAD2D6;
+    }
+
+    .add-second-die-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--accent-blue);
+      box-shadow: 0 3.5px 0 var(--ink);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease;
+    }
+
+    .add-second-die-btn:active {
+      transform: translateY(2px);
+    }
+
+    body.theme-serious .add-second-die-btn {
+      font-family: 'Cinzel', Georgia, serif;
+      border-width: 1.5px;
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #244763 0%, #162E42 100%);
+      color: var(--brass-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
     /* Controle compacto de quantidade */
     .qty-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       background: var(--card-bg);
-      border: 3px solid var(--ink);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
-      padding: 6px 10px;
-      box-shadow: 0 5px 0 var(--ink);
+      padding: 4px 8px;
+      box-shadow: 0 4px 0 var(--ink);
       transition: all 0.25s ease;
     }
 
@@ -930,17 +1296,17 @@
       background: #151A23;
       border-width: 1.5px;
       border-color: var(--slate-border);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
     }
 
     .qty-btn {
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 2.5px solid var(--ink);
+      border: 2px solid var(--ink);
       background: #F4F1EA;
       font-family: inherit;
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--ink);
       display: inline-flex;
@@ -976,9 +1342,9 @@
     }
 
     .qty-display {
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      min-width: 64px;
+      min-width: 50px;
       text-align: center;
     }
 
@@ -991,17 +1357,17 @@
     .dice-arena {
       position: relative;
       width: 100%;
-      min-height: 275px;
+      min-height: 225px;
       background: var(--card-bg);
-      border: 3.5px solid var(--ink);
-      border-radius: 34px;
-      box-shadow: 0 9px 0 var(--ink);
-      padding: 24px 18px;
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 0 7px 0 var(--ink);
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
       overflow: hidden;
       transition: background 0.3s ease, transform 0.18s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -1026,12 +1392,12 @@
         radial-gradient(circle at 50% 50%, #19202C 0%, #0E1219 100%);
       border-width: 2px;
       border-color: var(--brass);
-      border-radius: 24px;
+      border-radius: 20px;
       box-shadow:
-        inset 0 0 36px rgba(0, 0, 0, 0.85),
-        inset 0 0 0 6px #10141C,
-        inset 0 0 0 7px rgba(200, 164, 93, 0.25),
-        0 16px 34px rgba(0, 0, 0, 0.75);
+        inset 0 0 30px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 5px #10141C,
+        inset 0 0 0 6px rgba(200, 164, 93, 0.25),
+        0 14px 28px rgba(0, 0, 0, 0.75);
     }
 
     body.theme-serious .dice-arena.victory-glow {
@@ -1069,7 +1435,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 12px;
       width: 100%;
     }
 
@@ -1078,11 +1444,11 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-      filter: drop-shadow(0 6px 0 var(--ink));
+      filter: drop-shadow(0 5px 0 var(--ink));
     }
 
     body.theme-serious .die-figure {
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85));
     }
 
     .die-figure.rolling {
@@ -1098,8 +1464,8 @@
     }
 
     @keyframes dieTumble {
-      0% { transform: translateY(-10px) rotate(-14deg) scale(0.95); }
-      100% { transform: translateY(6px) rotate(14deg) scale(1.05); }
+      0% { transform: translateY(-8px) rotate(-14deg) scale(0.95); }
+      100% { transform: translateY(5px) rotate(14deg) scale(1.05); }
     }
 
     @keyframes dieVictoryPop {
@@ -1113,19 +1479,19 @@
       100% { transform: scale(1); }
     }
 
-    /* Badge de Soma Total (quando quantidade > 1 ou destaque) */
+    /* Badge de Soma Total */
     .total-badge {
       position: relative;
       z-index: 2;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 22px;
+      gap: 8px;
+      padding: 6px 18px;
       border-radius: 999px;
-      border: 3px solid var(--ink);
+      border: 2.5px solid var(--ink);
       background: #F4F1EA;
-      box-shadow: 0 4px 0 var(--ink);
-      font-size: 1.45rem;
+      box-shadow: 0 3.5px 0 var(--ink);
+      font-size: 1.3rem;
       font-weight: 700;
       transition: background 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
     }
@@ -1141,7 +1507,7 @@
       border-color: var(--brass);
       background: #141923;
       color: var(--brass-light);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
     }
 
     body.theme-serious .total-badge.win {
@@ -1155,26 +1521,31 @@
     }
 
     .roll-cta {
-      padding: 15px 44px;
-      font-size: 1.45rem;
+      padding: 12px 36px;
+      font-size: 1.35rem;
       border-radius: 999px;
       background: var(--accent-pink);
       color: #FFFFFF;
-      text-shadow: 0 2px 0 var(--ink);
+      text-shadow: 0 1.5px 0 var(--ink);
+    }
+
+    .roll-cta svg {
+      width: 22px;
+      height: 22px;
     }
 
     body.theme-serious .roll-cta {
       font-family: 'Cinzel', Georgia, serif;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       background: linear-gradient(180deg, #9A2835 0%, #631620 100%);
       border-color: var(--brass-light);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
     }
   </style>
 </head>
-<body>
+<body class="theme-serious">
 
   <!-- Canvas Full-Screen de Confetes -->
   <canvas id="confetti-canvas"></canvas>
@@ -1182,7 +1553,7 @@
   <!-- Cabeçalho Global Minimalista (Apenas Ícones) -->
   <header>
     <button id="btn-home" class="nav-btn hidden-home" aria-label="Início" title="Início">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 15L16 5L27 15" />
         <path d="M8 13V26H24V13" fill="var(--accent-yellow)" />
         <path d="M13 26V19H19V26" fill="var(--card-bg)" />
@@ -1193,15 +1564,15 @@
       <!-- Alternador Visual: Tema Divertido (Doodle) <-> Tema Sério (D&D / Realista) -->
       <button id="btn-theme" class="theme-pill-toggle" aria-label="Alternar tema" title="Alternar tema">
         <span class="theme-pill-thumb"></span>
-        <!-- Ícone Modo Divertido (Estrela/Sorriso Doodle) -->
+        <!-- Ícone Modo Divertido (Estrela Doodle) -->
         <span class="theme-pill-icon" data-mode="doodle">
-          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 3L17.1 9.5L24.2 10.5L19.1 15.5L20.3 22.6L14 19.2L7.7 22.6L8.9 15.5L3.8 10.5L10.9 9.5L14 3Z" fill="#FFFDF7"/>
           </svg>
         </span>
-        <!-- Ícone Modo Sério (Escudo/D20 D&D) -->
+        <!-- Ícone Modo Sério (D20 D&D) -->
         <span class="theme-pill-icon" data-mode="serious">
-          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="#E8CF96" stroke-width="2.1" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="#E8CF96" stroke-width="2.1" stroke-linejoin="round">
             <polygon points="14,3 24,8.8 24,19.2 14,25 4,19.2 4,8.8" fill="#1F2736"/>
             <polygon points="14,8 20,18.5 8,18.5" fill="none" stroke="#C8A45D" stroke-width="1.6"/>
           </svg>
@@ -1210,13 +1581,13 @@
 
       <button id="btn-sound" class="nav-btn" aria-label="Som" title="Som">
         <!-- Ícone Som Ativo -->
-        <svg id="icon-sound-on" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="icon-sound-on" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 12H11L18 6V26L11 20H6V12Z" fill="var(--accent-blue)" />
           <path d="M22 11C23.8 12.5 24.8 14.2 24.8 16C24.8 17.8 23.8 19.5 22 21" />
           <path d="M25.5 8C28.2 10.3 29.5 13 29.5 16C29.5 19 28.2 21.7 25.5 24" />
         </svg>
         <!-- Ícone Mudo -->
-        <svg id="icon-sound-off" style="display:none" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="icon-sound-off" style="display:none" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 12H11L18 6V26L11 20H6V12Z" fill="#8A8E99" />
           <path d="M22 12L28 18" />
           <path d="M28 12L22 18" />
@@ -1233,40 +1604,33 @@
         <button class="hero-card wheel-card" id="go-wheel" aria-label="Roleta">
           <div class="doodle-float">
             <!-- Arte Doodle (Tema Divertido) -->
-            <svg class="art-doodle" width="188" height="188" viewBox="0 0 200 200" fill="none">
-              <!-- Base/Suporte Doodle -->
+            <svg class="art-doodle" width="160" height="160" viewBox="0 0 200 200" fill="none">
               <path d="M68 176L88 142H112L132 176H68Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
               <rect x="56" y="172" width="88" height="14" rx="7" fill="#FFD166" stroke="#1A1A2E" stroke-width="5.5"/>
-              <!-- Aro Externo -->
               <circle cx="100" cy="96" r="72" fill="#1A1A2E" />
               <circle cx="100" cy="96" r="66" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="5"/>
-              <!-- Fatias Coloridas -->
               <path d="M100 96 L100 34 A62 62 0 0 1 153.7 65 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
               <path d="M100 96 L153.7 65 A62 62 0 0 1 153.7 127 Z" fill="#FFD166" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
               <path d="M100 96 L153.7 127 A62 62 0 0 1 100 158 Z" fill="#06D6A0" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
               <path d="M100 96 L100 158 A62 62 0 0 1 46.3 127 Z" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
               <path d="M100 96 L46.3 127 A62 62 0 0 1 46.3 65 Z" fill="#9B5DE5" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
               <path d="M100 96 L46.3 65 A62 62 0 0 1 100 34 Z" fill="#FF9F1C" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
-              <!-- Pinos na Borda -->
               <circle cx="100" cy="37" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
               <circle cx="151" cy="66.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
               <circle cx="151" cy="125.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
               <circle cx="100" cy="155" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
               <circle cx="49" cy="125.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
               <circle cx="49" cy="66.5" r="4" fill="#FFF" stroke="#1A1A2E" stroke-width="3"/>
-              <!-- Centro -->
               <circle cx="100" cy="96" r="16" fill="#FFD166" stroke="#1A1A2E" stroke-width="5"/>
               <circle cx="100" cy="96" r="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3.5"/>
-              <!-- Ponteiro Superior Doodle -->
               <path d="M84 14 H116 L100 44 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
               <circle cx="100" cy="21" r="4.5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3"/>
-              <!-- Brilhos Cartoon -->
               <path d="M24 38 L30 44 M30 38 L24 44" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
               <circle cx="174" cy="36" r="4.5" fill="#FFD166" stroke="#1A1A2E" stroke-width="3"/>
             </svg>
 
             <!-- Arte Realista Mogno & Latão (Tema Sério) -->
-            <svg class="art-serious" width="188" height="188" viewBox="0 0 200 200" fill="none">
+            <svg class="art-serious" width="160" height="160" viewBox="0 0 200 200" fill="none">
               <defs>
                 <radialGradient id="mahoganyRim" cx="35%" cy="30%" r="70%">
                   <stop offset="0%" stop-color="#6E352C"/>
@@ -1279,29 +1643,23 @@
                   <stop offset="100%" stop-color="#785B24"/>
                 </linearGradient>
               </defs>
-              <!-- Aro de Mogno e Anel de Latão -->
               <circle cx="100" cy="104" r="76" fill="url(#mahoganyRim)" stroke="url(#brassMetal)" stroke-width="4"/>
               <circle cx="100" cy="104" r="64" fill="#12151C" stroke="url(#brassMetal)" stroke-width="2.5"/>
-              <!-- Fatias em Tons Joia -->
               <path d="M100 104 L100 42 A62 62 0 0 1 153.7 73 Z" fill="#7D1D29" stroke="#C8A45D" stroke-width="1.5"/>
               <path d="M100 104 L153.7 73 A62 62 0 0 1 153.7 135 Z" fill="#175242" stroke="#C8A45D" stroke-width="1.5"/>
               <path d="M100 104 L153.7 135 A62 62 0 0 1 100 166 Z" fill="#1C3959" stroke="#C8A45D" stroke-width="1.5"/>
               <path d="M100 104 L100 166 A62 62 0 0 1 46.3 135 Z" fill="#784C19" stroke="#C8A45D" stroke-width="1.5"/>
               <path d="M100 104 L46.3 135 A62 62 0 0 1 46.3 73 Z" fill="#462559" stroke="#C8A45D" stroke-width="1.5"/>
               <path d="M100 104 L46.3 73 A62 62 0 0 1 100 42 Z" fill="#194B57" stroke="#C8A45D" stroke-width="1.5"/>
-              <!-- Sombreamento interno de profundidade -->
               <circle cx="100" cy="104" r="62" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="8"/>
-              <!-- Pinos de Latão -->
               <circle cx="100" cy="45" r="3" fill="#F2DC9B"/>
               <circle cx="151" cy="74.5" r="3" fill="#F2DC9B"/>
               <circle cx="151" cy="133.5" r="3" fill="#F2DC9B"/>
               <circle cx="100" cy="163" r="3" fill="#F2DC9B"/>
               <circle cx="49" cy="133.5" r="3" fill="#F2DC9B"/>
               <circle cx="49" cy="74.5" r="3" fill="#F2DC9B"/>
-              <!-- Cubo Central Torneado em Latão -->
               <circle cx="100" cy="104" r="18" fill="url(#brassMetal)" stroke="#2E2009" stroke-width="2"/>
               <circle cx="100" cy="104" r="7" fill="#3D1B16" stroke="#F2DC9B" stroke-width="1.5"/>
-              <!-- Ponteiro Metálico Superior -->
               <path d="M88 18 H112 L100 46 Z" fill="url(#brassMetal)" stroke="#2E2009" stroke-width="2" stroke-linejoin="round"/>
               <circle cx="100" cy="24" r="3.5" fill="#2E2009"/>
             </svg>
@@ -1313,8 +1671,7 @@
         <button class="hero-card dice-card" id="go-dice" aria-label="Dados">
           <div class="doodle-float">
             <!-- Arte Doodle (Tema Divertido) -->
-            <svg class="art-doodle" width="188" height="188" viewBox="0 0 200 200" fill="none">
-              <!-- Dado d6 traseiro inclinado -->
+            <svg class="art-doodle" width="160" height="160" viewBox="0 0 200 200" fill="none">
               <g transform="translate(116, 106) rotate(14)">
                 <rect x="0" y="0" width="58" height="58" rx="14" fill="#FFD166" stroke="#1A1A2E" stroke-width="5.5"/>
                 <circle cx="17" cy="17" r="4.5" fill="#1A1A2E"/>
@@ -1323,7 +1680,6 @@
                 <circle cx="17" cy="41" r="4.5" fill="#1A1A2E"/>
                 <circle cx="41" cy="41" r="4.5" fill="#1A1A2E"/>
               </g>
-              <!-- Dado d20 Geométrico Limpo e Simétrico em Destaque -->
               <g transform="translate(18, 22)">
                 <polygon points="68,8 124,40 124,104 68,136 12,104 12,40" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
                 <polygon points="68,34 103,95 33,95" fill="#90E0EF" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
@@ -1338,13 +1694,12 @@
                 <line x1="12" y1="40" x2="68" y2="34" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
                 <text x="68" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#1A1A2E">20</text>
               </g>
-              <!-- Estrelinhas Doodle -->
               <path d="M162 42 L166 50 L174 54 L166 58 L162 66 L158 58 L150 54 L158 50 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="3.5" stroke-linejoin="round"/>
               <circle cx="26" cy="158" r="5" fill="#06D6A0" stroke="#1A1A2E" stroke-width="3.5"/>
             </svg>
 
             <!-- Arte D&D Obsidiana & Ouro (Tema Sério) -->
-            <svg class="art-serious" width="188" height="188" viewBox="0 0 200 200" fill="none">
+            <svg class="art-serious" width="160" height="160" viewBox="0 0 200 200" fill="none">
               <defs>
                 <linearGradient id="dndObsidianFace" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#2E384D"/>
@@ -1356,25 +1711,18 @@
                   <stop offset="100%" stop-color="#7D5E24"/>
                 </linearGradient>
               </defs>
-              <!-- Círculo Arcano Sutil ao Fundo -->
               <circle cx="100" cy="100" r="76" stroke="rgba(200,164,93,0.28)" stroke-width="1.5" stroke-dasharray="5 5"/>
               <circle cx="100" cy="100" r="64" stroke="rgba(200,164,93,0.18)" stroke-width="1"/>
-              <!-- d20 Facetado 3D com Gravação Dourada -->
               <g transform="translate(32, 28)">
                 <polygon points="68,6 126,40 126,106 68,140 10,106 10,40" fill="#11151E" stroke="url(#dndGoldStroke)" stroke-width="3.5" stroke-linejoin="round"/>
-                <!-- Facetas superiores iluminadas -->
                 <polygon points="68,6 126,40 68,34" fill="#2B3447"/>
                 <polygon points="68,6 10,40 68,34" fill="#232B3B"/>
-                <!-- Facetas laterais em meio-tom -->
                 <polygon points="126,40 126,106 104,96" fill="#19202D"/>
                 <polygon points="10,40 10,106 32,96" fill="#1C2331"/>
-                <!-- Facetas inferiores em sombra -->
                 <polygon points="68,140 126,106 104,96" fill="#0D1017"/>
                 <polygon points="68,140 10,106 32,96" fill="#0F131B"/>
                 <polygon points="68,140 104,96 32,96" fill="#131722"/>
-                <!-- Triângulo Central Principal -->
                 <polygon points="68,34 104,96 32,96" fill="url(#dndObsidianFace)" stroke="url(#dndGoldStroke)" stroke-width="2.2" stroke-linejoin="round"/>
-                <!-- Arestas Metálicas -->
                 <line x1="68" y1="6" x2="68" y2="34" stroke="url(#dndGoldStroke)" stroke-width="2"/>
                 <line x1="126" y1="40" x2="68" y2="34" stroke="url(#dndGoldStroke)" stroke-width="2"/>
                 <line x1="126" y1="40" x2="104" y2="96" stroke="url(#dndGoldStroke)" stroke-width="2"/>
@@ -1393,22 +1741,39 @@
       </div>
     </section>
 
-    <!-- ================= MODO ROLETA ================= -->
+    <!-- ================= MODO ROLETA (1 OU 2 ROLETAS) ================= -->
     <section id="view-wheel" class="view">
-      <div class="wheel-layout">
-        <!-- Coluna da Roda -->
+      <div id="wheel-layout" class="wheel-layout">
+        <!-- Coluna das Rodas -->
         <div class="wheel-stage">
-          <div class="wheel-wrapper">
-            <!-- Ponteiro articulado -->
-            <svg id="wheel-pointer" viewBox="0 0 52 60" fill="none">
-              <path d="M8 10 H44 L26 54 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
-              <circle cx="26" cy="17" r="6" fill="#FFD166" stroke="#1A1A2E" stroke-width="3.5"/>
-            </svg>
-            <canvas id="wheel-canvas"></canvas>
+          <!-- Alternador 1 Roleta / 2 Roletas -->
+          <div class="wheel-count-bar" role="group" aria-label="Quantidade de roletas">
+            <button type="button" id="btn-wheel-1x" class="wheel-count-opt active">1x</button>
+            <button type="button" id="btn-wheel-2x" class="wheel-count-opt">2x</button>
+          </div>
+
+          <div id="wheels-pair-row" class="wheels-pair-row">
+            <!-- Roleta 1 -->
+            <div class="wheel-unit" id="wheel-unit-0">
+              <div class="wheel-wrapper">
+                <svg id="wheel-pointer-0" class="wheel-pointer" viewBox="0 0 52 60" fill="none"></svg>
+                <canvas id="wheel-canvas-0" class="wheel-canvas"></canvas>
+              </div>
+              <span class="wheel-badge-tag">1</span>
+            </div>
+
+            <!-- Roleta 2 (visível no modo 2x) -->
+            <div class="wheel-unit" id="wheel-unit-1" style="display:none;">
+              <div class="wheel-wrapper">
+                <svg id="wheel-pointer-1" class="wheel-pointer" viewBox="0 0 52 60" fill="none"></svg>
+                <canvas id="wheel-canvas-1" class="wheel-canvas"></canvas>
+              </div>
+              <span class="wheel-badge-tag">2</span>
+            </div>
           </div>
 
           <button id="btn-spin" class="tactile-btn spin-cta">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="8,5 24,14 8,23" fill="#FFFFFF" />
             </svg>
             <span>Girar</span>
@@ -1417,6 +1782,12 @@
 
         <!-- Coluna de Opções (Input + Chips) -->
         <div class="options-panel">
+          <!-- Abas para alternar edição entre Roleta 1 e Roleta 2 no modo 2x -->
+          <div id="wheel-edit-tabs" class="wheel-edit-tabs">
+            <button type="button" class="wheel-tab-btn active" data-wheel-tab="0">Roleta 1</button>
+            <button type="button" class="wheel-tab-btn" data-wheel-tab="1">Roleta 2</button>
+          </div>
+
           <div class="add-row">
             <input
               id="wheel-input"
@@ -1427,13 +1798,13 @@
               autocomplete="off"
             />
             <button id="btn-add-option" class="tactile-btn icon-square-btn add-btn" aria-label="Adicionar" title="Adicionar">
-              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3.5" stroke-linecap="round">
                 <line x1="14" y1="6" x2="14" y2="22" />
                 <line x1="6" y1="14" x2="22" y2="14" />
               </svg>
             </button>
             <button id="btn-clear-options" class="tactile-btn icon-square-btn clear-btn" aria-label="Limpar" title="Limpar">
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="5 8 23 8" />
                 <path d="M9 8V5H19V8" />
                 <path d="M7 8L9 24H19L21 8" />
@@ -1452,18 +1823,21 @@
         <!-- Seletor dos 7 Dados Padrão de RPG -->
         <div class="dice-selector-bar" id="dice-selector"></div>
 
-        <!-- Controle de Quantidade (- / 1x / +) -->
-        <div class="qty-stepper">
-          <button id="qty-minus" class="qty-btn" aria-label="Diminuir">−</button>
-          <span id="qty-label" class="qty-display">1x</span>
-          <button id="qty-plus" class="qty-btn" aria-label="Aumentar">+</button>
+        <!-- Controles: Grupos de Dados (1 ou 2 tipos diferentes) + Quantidade -->
+        <div class="dice-controls-cluster">
+          <div id="dice-groups-bar" class="dice-groups-bar"></div>
+
+          <div class="qty-stepper">
+            <button id="qty-minus" class="qty-btn" aria-label="Diminuir">−</button>
+            <span id="qty-label" class="qty-display">1x</span>
+            <button id="qty-plus" class="qty-btn" aria-label="Aumentar">+</button>
+          </div>
         </div>
 
         <!-- Arena Interativa dos Dados -->
         <div id="dice-arena" class="dice-arena" role="button" tabindex="0" aria-label="Rolar dados">
-          <!-- Ornamento Arcano D&D ao fundo (visível apenas no Tema Sério) -->
           <div class="arcane-tray-bg" aria-hidden="true">
-            <svg width="240" height="240" viewBox="0 0 240 240" fill="none">
+            <svg width="200" height="200" viewBox="0 0 240 240" fill="none">
               <circle cx="120" cy="120" r="108" stroke="#C8A45D" stroke-width="1.5" stroke-dasharray="6 6"/>
               <circle cx="120" cy="120" r="92" stroke="#C8A45D" stroke-width="1"/>
               <polygon points="120,28 200,166 40,166" stroke="#C8A45D" stroke-width="1"/>
@@ -1473,7 +1847,7 @@
 
           <div id="dice-stage-grid" class="dice-stage-grid"></div>
           <div id="total-badge" class="total-badge hidden">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" fill="#FFD166"/>
             </svg>
             <span id="total-value">0</span>
@@ -1482,7 +1856,7 @@
 
         <!-- Botão Rolar -->
         <button id="btn-roll" class="tactile-btn roll-cta">
-          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="20" height="20" rx="5" fill="#FFFFFF" />
             <circle cx="10" cy="10" r="1.8" fill="#1A1A2E" stroke="none" />
             <circle cx="18" cy="18" r="1.8" fill="#1A1A2E" stroke="none" />
@@ -1497,19 +1871,19 @@
   <!-- Modal Festivo de Resultado da Roleta -->
   <div id="wheel-result-overlay" class="result-overlay">
     <div class="result-modal">
-      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+      <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
         <path d="M32 6L39.5 21.5L56.5 24L44.2 36L47.1 53L32 45L16.9 53L19.8 36L7.5 24L24.5 21.5L32 6Z" fill="var(--accent-yellow)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
       </svg>
-      <div id="wheel-winner-pill" class="winner-pill">Pizza</div>
+      <div id="wheel-winners-stack" class="winners-stack"></div>
       <div class="modal-actions">
-        <button id="btn-modal-close" class="tactile-btn" style="padding: 12px 24px; background: var(--card-bg);">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+        <button id="btn-modal-close" class="tactile-btn" style="padding: 10px 20px; background: var(--card-bg);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
             <line x1="6" y1="6" x2="18" y2="18"/>
             <line x1="18" y1="6" x2="6" y2="18"/>
           </svg>
         </button>
-        <button id="btn-modal-respin" class="tactile-btn" style="padding: 12px 28px; background: var(--accent-mint);">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <button id="btn-modal-respin" class="tactile-btn" style="padding: 10px 24px; background: var(--accent-mint);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
             <polyline points="21 3 21 8 16 8"/>
           </svg>
@@ -1523,21 +1897,38 @@
     (() => {
       'use strict';
 
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
 
       /* =========================================================================
-         0. ESTADO GLOBAL DE TEMA ('doodle' | 'serious')
+         0. PERSISTÊNCIA E ESTADO GLOBAL DE TEMA (PADRÃO: 'serious')
          ========================================================================= */
-      let currentTheme = 'doodle';
+      const THEME_STORAGE_KEY = 'roleta_dados_theme_v1';
+      let currentTheme = 'serious';
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'doodle' || savedTheme === 'serious') {
+          currentTheme = savedTheme;
+        }
+      } catch (e) {}
 
       function isSeriousTheme() {
         return currentTheme === 'serious';
       }
+
+      function applyThemeClass() {
+        const serious = isSeriousTheme();
+        document.body.classList.toggle('theme-serious', serious);
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', serious ? '#0D1015' : '#FFFDF7');
+        }
+      }
+
+      applyThemeClass();
 
       /* =========================================================================
          1. SINTETIZADOR DE ÁUDIO PROCEDURAL (WEB AUDIO API)
@@ -1563,7 +1954,6 @@
           return this.muted;
         }
 
-        // Clique UI tátil
         playTap(freq = 520) {
           if (this.muted) return;
           this.unlock();
@@ -1590,7 +1980,6 @@
           osc.stop(now + 0.06);
         }
 
-        // Catraca/pino da roleta batendo no ponteiro
         playWheelTick(speedRatio = 1) {
           if (this.muted) return;
           this.unlock();
@@ -1600,7 +1989,6 @@
           const gain = this.ctx.createGain();
 
           if (isSeriousTheme()) {
-            // Estalo mecânico metálico de pino de latão
             const baseFreq = 920 + Math.min(speedRatio, 1) * 340;
             osc.type = 'sine';
             osc.frequency.setValueAtTime(baseFreq, now);
@@ -1622,7 +2010,6 @@
           osc.stop(now + 0.04);
         }
 
-        // Batida/chocalho de dado rolando na mesa
         playDiceClack(intensity = 1) {
           if (this.muted) return;
           this.unlock();
@@ -1660,7 +2047,6 @@
           clickOsc.stop(now + 0.02);
         }
 
-        // Fanfarra alegre de vitória (Roleta e Dados >= 2/3)
         playWinFanfare(isCrit = false) {
           if (this.muted) return;
           this.unlock();
@@ -1668,7 +2054,6 @@
           const now = this.ctx.currentTime;
 
           if (isSeriousTheme()) {
-            // Acorde orquestral/metálico épico de D&D
             const chord = isCrit
               ? [293.66, 440.00, 587.33, 739.99, 880.00]
               : [293.66, 440.00, 587.33, 739.99];
@@ -1713,7 +2098,6 @@
           });
         }
 
-        // Som neutro/suave quando o dado cai abaixo de 2/3
         playNeutralLand() {
           if (this.muted) return;
           this.unlock();
@@ -1768,14 +2152,14 @@
           const spreadAngle = fromLeft
             ? (-Math.PI * 0.45) + (Math.random() - 0.5) * 0.9
             : (-Math.PI * 0.55) + (Math.random() - 0.5) * 0.9;
-          const speed = 9 + Math.random() * 14;
+          const speed = 8 + Math.random() * 12;
 
           confettiParticles.push({
-            x: originX + (Math.random() - 0.5) * 60,
-            y: originY + (Math.random() - 0.5) * 40,
+            x: originX + (Math.random() - 0.5) * 50,
+            y: originY + (Math.random() - 0.5) * 35,
             vx: Math.cos(spreadAngle) * speed,
-            vy: Math.sin(spreadAngle) * speed - 3,
-            size: 8 + Math.random() * 8,
+            vy: Math.sin(spreadAngle) * speed - 2.5,
+            size: 7 + Math.random() * 7,
             color: colors[i % colors.length],
             rotation: Math.random() * Math.PI * 2,
             vRot: (Math.random() - 0.5) * 0.25,
@@ -1813,7 +2197,7 @@
           confettiCtx.rotate(p.rotation);
           confettiCtx.fillStyle = p.color;
           confettiCtx.strokeStyle = p.serious ? '#1A160D' : '#1A1A2E';
-          confettiCtx.lineWidth = p.serious ? 1 : 1.8;
+          confettiCtx.lineWidth = p.serious ? 1 : 1.6;
 
           if (p.shape === 'rect') {
             confettiCtx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
@@ -1835,7 +2219,7 @@
       }
 
       /* =========================================================================
-         3. NAVEGAÇÃO ENTRE TELAS, TEMA E CONTROLES GLOBAIS
+         3. NAVEGAÇÃO ENTRE TELAS E CONTROLES GLOBAIS
          ========================================================================= */
       const views = {
         home: document.getElementById('view-home'),
@@ -1857,8 +2241,8 @@
 
         if (target === 'wheel') {
           requestAnimationFrame(() => {
-            resizeWheelCanvas();
-            drawWheel();
+            resizeAllWheelCanvases();
+            drawAllWheels();
           });
         }
       }
@@ -1876,13 +2260,11 @@
       });
 
       /* =========================================================================
-         4. MODO ROLETA DE SORTEIO (DOODLE VS REALISTA CASSINO MOGNO & LATÃO)
+         4. MODO ROLETA DE SORTEIO (1 OU 2 ROLETAS INDEPENDENTES)
          ========================================================================= */
-      // Geração harmônica de cores distintas pelo Ângulo Áureo (137.508°)
       function getOptionColor(index, serious = isSeriousTheme()) {
         const hue = Math.round((index * 137.508 + 18) % 360);
         if (serious) {
-          // Tons joia profundos e elegantes (carmim, esmeralda, safira, âmbar, ametista, petróleo)
           const sat = index % 2 === 0 ? 58 : 50;
           const light = index % 3 === 0 ? 31 : (index % 3 === 1 ? 36 : 27);
           return `hsl(${hue}, ${sat}%, ${light}%)`;
@@ -1892,18 +2274,61 @@
         return `hsl(${hue}, ${sat}%, ${light}%)`;
       }
 
-      let wheelOptions = [
-        { text: 'Pizza', seed: 0 },
-        { text: 'Hambúrguer', seed: 1 },
-        { text: 'Sushi', seed: 2 },
-        { text: 'Tacos', seed: 3 },
-        { text: 'Açaí', seed: 4 }
+      const wheels = [
+        {
+          id: 0,
+          options: [
+            { text: 'Pizza', seed: 0 },
+            { text: 'Hambúrguer', seed: 1 },
+            { text: 'Sushi', seed: 2 },
+            { text: 'Tacos', seed: 3 },
+            { text: 'Açaí', seed: 4 }
+          ],
+          nextSeed: 5,
+          currentAngle: 0,
+          isSpinning: false,
+          pointerAngle: 0,
+          pointerVelocity: 0,
+          lastPinIndex: -1,
+          lastWinner: null,
+          canvas: document.getElementById('wheel-canvas-0'),
+          ctx: document.getElementById('wheel-canvas-0').getContext('2d'),
+          pointer: document.getElementById('wheel-pointer-0'),
+          unitEl: document.getElementById('wheel-unit-0')
+        },
+        {
+          id: 1,
+          options: [
+            { text: 'Suco', seed: 5 },
+            { text: 'Refri', seed: 6 },
+            { text: 'Água', seed: 7 },
+            { text: 'Chá', seed: 8 },
+            { text: 'Café', seed: 9 }
+          ],
+          nextSeed: 10,
+          currentAngle: 0,
+          isSpinning: false,
+          pointerAngle: 0,
+          pointerVelocity: 0,
+          lastPinIndex: -1,
+          lastWinner: null,
+          canvas: document.getElementById('wheel-canvas-1'),
+          ctx: document.getElementById('wheel-canvas-1').getContext('2d'),
+          pointer: document.getElementById('wheel-pointer-1'),
+          unitEl: document.getElementById('wheel-unit-1')
+        }
       ];
-      let nextColorSeed = wheelOptions.length;
 
-      const wheelCanvas = document.getElementById('wheel-canvas');
-      const wheelCtx = wheelCanvas.getContext('2d');
-      const wheelPointer = document.getElementById('wheel-pointer');
+      let wheelCount = 1; // 1 ou 2 roletas
+      let activeWheelTab = 0; // Qual roleta está sendo editada no painel (0 ou 1)
+
+      const wheelLayoutEl = document.getElementById('wheel-layout');
+      const wheelsPairRow = document.getElementById('wheels-pair-row');
+      const btnWheel1x = document.getElementById('btn-wheel-1x');
+      const btnWheel2x = document.getElementById('btn-wheel-2x');
+      const wheelEditTabs = document.getElementById('wheel-edit-tabs');
+      const wheelTabBtns = document.querySelectorAll('.wheel-tab-btn');
+
       const wheelInput = document.getElementById('wheel-input');
       const btnAddOption = document.getElementById('btn-add-option');
       const btnClearOptions = document.getElementById('btn-clear-options');
@@ -1911,57 +2336,115 @@
       const btnSpin = document.getElementById('btn-spin');
 
       const resultOverlay = document.getElementById('wheel-result-overlay');
-      const winnerPill = document.getElementById('wheel-winner-pill');
+      const winnersStack = document.getElementById('wheel-winners-stack');
       const btnModalClose = document.getElementById('btn-modal-close');
       const btnModalRespin = document.getElementById('btn-modal-respin');
 
-      let currentAngle = 0;
-      let isSpinning = false;
-      let pointerAngle = 0;
-      let pointerVelocity = 0;
-      let lastPinIndex = -1;
+      function anyWheelSpinning() {
+        return wheels.slice(0, wheelCount).some((w) => w.isSpinning);
+      }
+
+      function canSpinActiveWheels() {
+        const active = wheels.slice(0, wheelCount);
+        return active.every((w) => w.options.length >= 2) && !anyWheelSpinning();
+      }
+
+      function updateSpinButtonState() {
+        btnSpin.disabled = !canSpinActiveWheels();
+      }
+
+      function setWheelCount(count) {
+        if (anyWheelSpinning() || wheelCount === count) return;
+        sound.playTap(count === 2 ? 620 : 480);
+        wheelCount = count;
+        if (wheelCount === 1) activeWheelTab = 0;
+
+        btnWheel1x.classList.toggle('active', wheelCount === 1);
+        btnWheel2x.classList.toggle('active', wheelCount === 2);
+        wheelLayoutEl.classList.toggle('dual-mode', wheelCount === 2);
+        wheelsPairRow.classList.toggle('is-dual', wheelCount === 2);
+        wheels[1].unitEl.style.display = wheelCount === 2 ? 'flex' : 'none';
+        wheelEditTabs.classList.toggle('visible', wheelCount === 2);
+
+        updateWheelTabUI();
+        renderChips();
+        updateSpinButtonState();
+
+        requestAnimationFrame(() => {
+          resizeAllWheelCanvases();
+          drawAllWheels();
+        });
+      }
+
+      btnWheel1x.addEventListener('click', () => setWheelCount(1));
+      btnWheel2x.addEventListener('click', () => setWheelCount(2));
+
+      function updateWheelTabUI() {
+        wheelTabBtns.forEach((btn) => {
+          const idx = Number(btn.dataset.wheelTab);
+          btn.classList.toggle('active', idx === activeWheelTab);
+        });
+      }
+
+      wheelTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wheelTab);
+          if (idx === activeWheelTab) return;
+          sound.playTap(560);
+          activeWheelTab = idx;
+          updateWheelTabUI();
+          renderChips();
+        });
+      });
 
       function updatePointerArt() {
-        if (isSeriousTheme()) {
-          wheelPointer.innerHTML = `
-            <defs>
-              <linearGradient id="ptrBrass" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#F2DC9B"/>
-                <stop offset="50%" stop-color="#C8A45D"/>
-                <stop offset="100%" stop-color="#7D5E24"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 8 H40 L26 56 Z" fill="url(#ptrBrass)" stroke="#231807" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="26" y1="12" x2="26" y2="51" stroke="#FFF4D1" stroke-width="1.4" opacity="0.75"/>
-            <circle cx="26" cy="16" r="5" fill="#2A1C0A" stroke="#F2DC9B" stroke-width="1.8"/>
-          `;
-        } else {
-          wheelPointer.innerHTML = `
-            <path d="M8 10 H44 L26 54 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
-            <circle cx="26" cy="17" r="6" fill="#FFD166" stroke="#1A1A2E" stroke-width="3.5"/>
-          `;
-        }
+        wheels.forEach((wObj) => {
+          const gradId = `ptrBrass-${wObj.id}`;
+          if (isSeriousTheme()) {
+            wObj.pointer.innerHTML = `
+              <defs>
+                <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F2DC9B"/>
+                  <stop offset="50%" stop-color="#C8A45D"/>
+                  <stop offset="100%" stop-color="#7D5E24"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 8 H40 L26 56 Z" fill="url(#${gradId})" stroke="#231807" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="26" y1="12" x2="26" y2="51" stroke="#FFF4D1" stroke-width="1.4" opacity="0.75"/>
+              <circle cx="26" cy="16" r="5" fill="#2A1C0A" stroke="#F2DC9B" stroke-width="1.8"/>
+            `;
+          } else {
+            wObj.pointer.innerHTML = `
+              <path d="M8 10 H44 L26 54 Z" fill="#FF6B6B" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="26" cy="17" r="6" fill="#FFD166" stroke="#1A1A2E" stroke-width="3.5"/>
+            `;
+          }
+        });
       }
 
-      function resizeWheelCanvas() {
-        const rect = wheelCanvas.getBoundingClientRect();
+      function resizeAllWheelCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const size = Math.max(260, Math.round(rect.width * dpr));
-        if (wheelCanvas.width !== size || wheelCanvas.height !== size) {
-          wheelCanvas.width = size;
-          wheelCanvas.height = size;
-        }
+        wheels.slice(0, wheelCount).forEach((wObj) => {
+          const rect = wObj.canvas.getBoundingClientRect();
+          const size = Math.max(220, Math.round(rect.width * dpr));
+          if (wObj.canvas.width !== size || wObj.canvas.height !== size) {
+            wObj.canvas.width = size;
+            wObj.canvas.height = size;
+          }
+        });
       }
+
       window.addEventListener('resize', () => {
         if (views.wheel.classList.contains('active')) {
-          resizeWheelCanvas();
-          drawWheel();
+          resizeAllWheelCanvases();
+          drawAllWheels();
         }
       });
 
       function renderChips() {
+        const targetWheel = wheels[activeWheelTab];
         chipsList.innerHTML = '';
-        wheelOptions.forEach((opt, idx) => {
+        targetWheel.options.forEach((opt, idx) => {
           const chip = document.createElement('div');
           chip.className = 'option-chip';
 
@@ -1979,36 +2462,38 @@
           del.textContent = '×';
           del.setAttribute('aria-label', 'Remover');
           del.addEventListener('click', () => {
-            if (isSpinning) return;
+            if (targetWheel.isSpinning) return;
             sound.playTap(380);
-            wheelOptions.splice(idx, 1);
+            targetWheel.options.splice(idx, 1);
             renderChips();
-            drawWheel();
+            drawWheel(targetWheel);
+            updateSpinButtonState();
           });
 
           chip.append(dot, label, del);
           chipsList.appendChild(chip);
         });
 
-        btnSpin.disabled = wheelOptions.length < 2 || isSpinning;
+        updateSpinButtonState();
       }
 
       function addWheelOption() {
-        if (isSpinning) return;
+        const targetWheel = wheels[activeWheelTab];
+        if (targetWheel.isSpinning) return;
         const val = wheelInput.value.trim();
         if (!val) {
           wheelInput.focus();
           return;
         }
         sound.playTap(640);
-        wheelOptions.push({
+        targetWheel.options.push({
           text: val,
-          seed: nextColorSeed++
+          seed: targetWheel.nextSeed++
         });
         wheelInput.value = '';
         wheelInput.focus();
         renderChips();
-        drawWheel();
+        drawWheel(targetWheel);
       }
 
       btnAddOption.addEventListener('click', addWheelOption);
@@ -2020,144 +2505,152 @@
       });
 
       btnClearOptions.addEventListener('click', () => {
-        if (isSpinning) return;
+        const targetWheel = wheels[activeWheelTab];
+        if (targetWheel.isSpinning) return;
         sound.playTap(300);
-        wheelOptions = [];
-        nextColorSeed = 0;
+        targetWheel.options = [];
+        targetWheel.nextSeed = activeWheelTab * 5;
         renderChips();
-        drawWheel();
+        drawWheel(targetWheel);
       });
 
-      function drawWheel() {
+      function drawAllWheels() {
+        wheels.slice(0, wheelCount).forEach((wObj) => drawWheel(wObj));
+      }
+
+      function drawWheel(wObj) {
         if (isSeriousTheme()) {
-          drawRealisticWheel();
+          drawRealisticWheel(wObj);
         } else {
-          drawDoodleWheel();
+          drawDoodleWheel(wObj);
         }
       }
 
-      // Renderização Doodle (Tema Divertido)
-      function drawDoodleWheel() {
-        const w = wheelCanvas.width;
-        const h = wheelCanvas.height;
+      function drawDoodleWheel(wObj) {
+        const canvas = wObj.canvas;
+        const ctx = wObj.ctx;
+        const opts = wObj.options;
+        const w = canvas.width;
+        const h = canvas.height;
         const cx = w / 2;
         const cy = h / 2;
-        const borderStroke = Math.max(6, w * 0.015);
+        const borderStroke = Math.max(5, w * 0.015);
         const outerRadius = cx - borderStroke;
 
-        wheelCtx.clearRect(0, 0, w, h);
+        ctx.clearRect(0, 0, w, h);
 
-        if (wheelOptions.length === 0) {
-          wheelCtx.beginPath();
-          wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-          wheelCtx.fillStyle = '#F4F1EA';
-          wheelCtx.fill();
-          wheelCtx.lineWidth = borderStroke;
-          wheelCtx.strokeStyle = '#1A1A2E';
-          wheelCtx.stroke();
+        if (opts.length === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+          ctx.fillStyle = '#F4F1EA';
+          ctx.fill();
+          ctx.lineWidth = borderStroke;
+          ctx.strokeStyle = '#1A1A2E';
+          ctx.stroke();
 
-          wheelCtx.beginPath();
-          wheelCtx.arc(cx, cy, outerRadius * 0.16, 0, Math.PI * 2);
-          wheelCtx.fillStyle = '#FFD166';
-          wheelCtx.fill();
-          wheelCtx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerRadius * 0.16, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFD166';
+          ctx.fill();
+          ctx.stroke();
           return;
         }
 
-        const count = wheelOptions.length;
+        const count = opts.length;
         const sliceAngle = (Math.PI * 2) / count;
 
         for (let i = 0; i < count; i++) {
-          const start = currentAngle + i * sliceAngle;
+          const start = wObj.currentAngle + i * sliceAngle;
           const end = start + sliceAngle;
 
-          wheelCtx.beginPath();
-          wheelCtx.moveTo(cx, cy);
-          wheelCtx.arc(cx, cy, outerRadius, start, end);
-          wheelCtx.closePath();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerRadius, start, end);
+          ctx.closePath();
 
-          wheelCtx.fillStyle = getOptionColor(wheelOptions[i].seed, false);
-          wheelCtx.fill();
+          ctx.fillStyle = getOptionColor(opts[i].seed, false);
+          ctx.fill();
 
-          wheelCtx.lineWidth = Math.max(3, w * 0.0075);
-          wheelCtx.strokeStyle = '#1A1A2E';
-          wheelCtx.stroke();
+          ctx.lineWidth = Math.max(2.5, w * 0.0075);
+          ctx.strokeStyle = '#1A1A2E';
+          ctx.stroke();
 
-          wheelCtx.save();
-          wheelCtx.translate(cx, cy);
-          wheelCtx.rotate(start + sliceAngle / 2);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + sliceAngle / 2);
 
-          const fontSize = Math.max(15, Math.min(w * 0.056, (outerRadius * sliceAngle) * 0.42));
-          wheelCtx.font = `700 ${Math.round(fontSize)}px Fredoka, sans-serif`;
-          wheelCtx.fillStyle = '#1A1A2E';
-          wheelCtx.textAlign = 'right';
-          wheelCtx.textBaseline = 'middle';
+          const fontSize = Math.max(13, Math.min(w * 0.056, (outerRadius * sliceAngle) * 0.42));
+          ctx.font = `700 ${Math.round(fontSize)}px Fredoka, sans-serif`;
+          ctx.fillStyle = '#1A1A2E';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
 
           const maxTextWidth = outerRadius * 0.62;
-          let label = wheelOptions[i].text;
-          while (wheelCtx.measureText(label).width > maxTextWidth && label.length > 2) {
+          let label = opts[i].text;
+          while (ctx.measureText(label).width > maxTextWidth && label.length > 2) {
             label = label.slice(0, -1);
           }
-          if (label !== wheelOptions[i].text) label += '…';
+          if (label !== opts[i].text) label += '…';
 
-          wheelCtx.fillText(label, outerRadius * 0.84, 0);
-          wheelCtx.restore();
+          ctx.fillText(label, outerRadius * 0.84, 0);
+          ctx.restore();
         }
 
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-        wheelCtx.lineWidth = borderStroke;
-        wheelCtx.strokeStyle = '#1A1A2E';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        ctx.lineWidth = borderStroke;
+        ctx.strokeStyle = '#1A1A2E';
+        ctx.stroke();
 
-        const pinRadius = Math.max(4.5, w * 0.012);
+        const pinRadius = Math.max(4, w * 0.012);
         const pinOrbit = outerRadius - pinRadius * 2.1;
         for (let i = 0; i < count; i++) {
-          const pinAngle = currentAngle + i * sliceAngle;
+          const pinAngle = wObj.currentAngle + i * sliceAngle;
           const px = cx + Math.cos(pinAngle) * pinOrbit;
           const py = cy + Math.sin(pinAngle) * pinOrbit;
 
-          wheelCtx.beginPath();
-          wheelCtx.arc(px, py, pinRadius, 0, Math.PI * 2);
-          wheelCtx.fillStyle = '#FFFFFF';
-          wheelCtx.fill();
-          wheelCtx.lineWidth = Math.max(2.5, w * 0.0055);
-          wheelCtx.strokeStyle = '#1A1A2E';
-          wheelCtx.stroke();
+          ctx.beginPath();
+          ctx.arc(px, py, pinRadius, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = Math.max(2, w * 0.0055);
+          ctx.strokeStyle = '#1A1A2E';
+          ctx.stroke();
         }
 
         const hubRadius = outerRadius * 0.16;
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
-        wheelCtx.fillStyle = '#FFD166';
-        wheelCtx.fill();
-        wheelCtx.lineWidth = Math.max(4, w * 0.01);
-        wheelCtx.strokeStyle = '#1A1A2E';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFD166';
+        ctx.fill();
+        ctx.lineWidth = Math.max(3.5, w * 0.01);
+        ctx.strokeStyle = '#1A1A2E';
+        ctx.stroke();
 
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, hubRadius * 0.38, 0, Math.PI * 2);
-        wheelCtx.fillStyle = '#FFFFFF';
-        wheelCtx.fill();
-        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
-        wheelCtx.strokeStyle = '#1A1A2E';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubRadius * 0.38, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, w * 0.006);
+        ctx.strokeStyle = '#1A1A2E';
+        ctx.stroke();
       }
 
-      // Renderização Realista de Cassino em Mogno, Latão Escovado e Tons Joia (Tema Sério)
-      function drawRealisticWheel() {
-        const w = wheelCanvas.width;
-        const h = wheelCanvas.height;
+      function drawRealisticWheel(wObj) {
+        const canvas = wObj.canvas;
+        const ctx = wObj.ctx;
+        const opts = wObj.options;
+        const w = canvas.width;
+        const h = canvas.height;
         const cx = w / 2;
         const cy = h / 2;
         const outerRadius = cx - 4;
         const bezelWidth = outerRadius * 0.085;
         const discRadius = outerRadius - bezelWidth;
 
-        wheelCtx.clearRect(0, 0, w, h);
+        ctx.clearRect(0, 0, w, h);
 
-        // 1. Aro externo em Mogno Profundo + Filetes de Latão
-        const woodGrad = wheelCtx.createRadialGradient(
+        const woodGrad = ctx.createRadialGradient(
           cx - outerRadius * 0.25, cy - outerRadius * 0.25, discRadius * 0.85,
           cx, cy, outerRadius
         );
@@ -2165,97 +2658,91 @@
         woodGrad.addColorStop(0.55, '#3B1914');
         woodGrad.addColorStop(1, '#1A0A08');
 
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-        wheelCtx.fillStyle = woodGrad;
-        wheelCtx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        ctx.fillStyle = woodGrad;
+        ctx.fill();
 
-        wheelCtx.lineWidth = Math.max(3, w * 0.007);
-        wheelCtx.strokeStyle = '#C8A45D';
-        wheelCtx.stroke();
+        ctx.lineWidth = Math.max(2.5, w * 0.007);
+        ctx.strokeStyle = '#C8A45D';
+        ctx.stroke();
 
-        // 2. Fatias em Tons Joia com divisórias douradas
-        if (wheelOptions.length === 0) {
-          wheelCtx.beginPath();
-          wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
-          wheelCtx.fillStyle = '#151A24';
-          wheelCtx.fill();
+        if (opts.length === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+          ctx.fillStyle = '#151A24';
+          ctx.fill();
         } else {
-          const count = wheelOptions.length;
+          const count = opts.length;
           const sliceAngle = (Math.PI * 2) / count;
 
           for (let i = 0; i < count; i++) {
-            const start = currentAngle + i * sliceAngle;
+            const start = wObj.currentAngle + i * sliceAngle;
             const end = start + sliceAngle;
 
-            wheelCtx.beginPath();
-            wheelCtx.moveTo(cx, cy);
-            wheelCtx.arc(cx, cy, discRadius, start, end);
-            wheelCtx.closePath();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, discRadius, start, end);
+            ctx.closePath();
 
-            wheelCtx.fillStyle = getOptionColor(wheelOptions[i].seed, true);
-            wheelCtx.fill();
+            ctx.fillStyle = getOptionColor(opts[i].seed, true);
+            ctx.fill();
 
-            // Divisória metálica em latão
-            wheelCtx.lineWidth = Math.max(2, w * 0.0045);
-            wheelCtx.strokeStyle = '#D4B36A';
-            wheelCtx.stroke();
+            ctx.lineWidth = Math.max(1.8, w * 0.0045);
+            ctx.strokeStyle = '#D4B36A';
+            ctx.stroke();
 
-            // Texto serifado/limpo gravado em marfim com sombra
-            wheelCtx.save();
-            wheelCtx.translate(cx, cy);
-            wheelCtx.rotate(start + sliceAngle / 2);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(start + sliceAngle / 2);
 
-            const fontSize = Math.max(14, Math.min(w * 0.05, (discRadius * sliceAngle) * 0.39));
-            wheelCtx.font = `700 ${Math.round(fontSize)}px Cinzel, Georgia, serif`;
-            wheelCtx.textAlign = 'right';
-            wheelCtx.textBaseline = 'middle';
+            const fontSize = Math.max(12, Math.min(w * 0.05, (discRadius * sliceAngle) * 0.39));
+            ctx.font = `700 ${Math.round(fontSize)}px Cinzel, Georgia, serif`;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
 
             const maxTextWidth = discRadius * 0.62;
-            let label = wheelOptions[i].text;
-            while (wheelCtx.measureText(label).width > maxTextWidth && label.length > 2) {
+            let label = opts[i].text;
+            while (ctx.measureText(label).width > maxTextWidth && label.length > 2) {
               label = label.slice(0, -1);
             }
-            if (label !== wheelOptions[i].text) label += '…';
+            if (label !== opts[i].text) label += '…';
 
-            wheelCtx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-            wheelCtx.fillText(label, discRadius * 0.84 + 1.5, 1.5);
-            wheelCtx.fillStyle = '#F7EFE0';
-            wheelCtx.fillText(label, discRadius * 0.84, 0);
-            wheelCtx.restore();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+            ctx.fillText(label, discRadius * 0.84 + 1.5, 1.5);
+            ctx.fillStyle = '#F7EFE0';
+            ctx.fillText(label, discRadius * 0.84, 0);
+            ctx.restore();
           }
         }
 
-        // 3. Vinheta radial realista (sombra na borda interna e reflexo especular sutil)
-        const depthGrad = wheelCtx.createRadialGradient(cx, cy, discRadius * 0.25, cx, cy, discRadius);
+        const depthGrad = ctx.createRadialGradient(cx, cy, discRadius * 0.25, cx, cy, discRadius);
         depthGrad.addColorStop(0, 'rgba(255, 248, 225, 0.06)');
         depthGrad.addColorStop(0.75, 'rgba(0, 0, 0, 0.12)');
         depthGrad.addColorStop(1, 'rgba(0, 0, 0, 0.52)');
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
-        wheelCtx.fillStyle = depthGrad;
-        wheelCtx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+        ctx.fillStyle = depthGrad;
+        ctx.fill();
 
-        // Anel dourado interno separando o aro de mogno das fatias
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, discRadius, 0, Math.PI * 2);
-        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
-        wheelCtx.strokeStyle = '#E5C67E';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, discRadius, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(2, w * 0.006);
+        ctx.strokeStyle = '#E5C67E';
+        ctx.stroke();
 
-        // 4. Pinos esféricos de latão polido com reflexo
-        if (wheelOptions.length > 0) {
-          const count = wheelOptions.length;
+        if (opts.length > 0) {
+          const count = opts.length;
           const sliceAngle = (Math.PI * 2) / count;
-          const pinRadius = Math.max(4, w * 0.011);
+          const pinRadius = Math.max(3.5, w * 0.011);
           const pinOrbit = discRadius - pinRadius * 2.1;
 
           for (let i = 0; i < count; i++) {
-            const pinAngle = currentAngle + i * sliceAngle;
+            const pinAngle = wObj.currentAngle + i * sliceAngle;
             const px = cx + Math.cos(pinAngle) * pinOrbit;
             const py = cy + Math.sin(pinAngle) * pinOrbit;
 
-            const pinGrad = wheelCtx.createRadialGradient(
+            const pinGrad = ctx.createRadialGradient(
               px - pinRadius * 0.35, py - pinRadius * 0.35, pinRadius * 0.1,
               px, py, pinRadius
             );
@@ -2263,25 +2750,23 @@
             pinGrad.addColorStop(0.55, '#C8A45D');
             pinGrad.addColorStop(1, '#5C4314');
 
-            wheelCtx.beginPath();
-            wheelCtx.arc(px, py, pinRadius, 0, Math.PI * 2);
-            wheelCtx.fillStyle = pinGrad;
-            wheelCtx.fill();
-            wheelCtx.lineWidth = 1.2;
-            wheelCtx.strokeStyle = '#241806';
-            wheelCtx.stroke();
+            ctx.beginPath();
+            ctx.arc(px, py, pinRadius, 0, Math.PI * 2);
+            ctx.fillStyle = pinGrad;
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = '#241806';
+            ctx.stroke();
           }
         }
 
-        // 5. Eixo Central Usinado em Latão (Hub Metálico)
         const hubRadius = discRadius * 0.17;
-        // Sombra projetada pelo cubo central
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy + 4, hubRadius * 1.04, 0, Math.PI * 2);
-        wheelCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-        wheelCtx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy + 3, hubRadius * 1.04, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fill();
 
-        const hubGrad = wheelCtx.createLinearGradient(
+        const hubGrad = ctx.createLinearGradient(
           cx - hubRadius, cy - hubRadius,
           cx + hubRadius, cy + hubRadius
         );
@@ -2289,49 +2774,60 @@
         hubGrad.addColorStop(0.5, '#C8A45D');
         hubGrad.addColorStop(1, '#6E511C');
 
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
-        wheelCtx.fillStyle = hubGrad;
-        wheelCtx.fill();
-        wheelCtx.lineWidth = Math.max(2.5, w * 0.006);
-        wheelCtx.strokeStyle = '#2E2009';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubRadius, 0, Math.PI * 2);
+        ctx.fillStyle = hubGrad;
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, w * 0.006);
+        ctx.strokeStyle = '#2E2009';
+        ctx.stroke();
 
-        // Miolo interno em mogno e parafuso dourado
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, hubRadius * 0.52, 0, Math.PI * 2);
-        wheelCtx.fillStyle = '#3B1914';
-        wheelCtx.fill();
-        wheelCtx.lineWidth = 1.5;
-        wheelCtx.strokeStyle = '#F2DC9B';
-        wheelCtx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubRadius * 0.52, 0, Math.PI * 2);
+        ctx.fillStyle = '#3B1914';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#F2DC9B';
+        ctx.stroke();
 
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, hubRadius * 0.18, 0, Math.PI * 2);
-        wheelCtx.fillStyle = '#F2DC9B';
-        wheelCtx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubRadius * 0.18, 0, Math.PI * 2);
+        ctx.fillStyle = '#F2DC9B';
+        ctx.fill();
       }
 
-      // Easing suave quintic ease-out para desaceleração realista
       function easeOutQuint(t) {
         return 1 - Math.pow(1 - t, 5);
       }
 
-      function spinWheel() {
-        if (isSpinning || wheelOptions.length < 2) return;
-        sound.unlock();
-        isSpinning = true;
-        btnSpin.disabled = true;
-        resultOverlay.classList.remove('open');
+      function showWinnersModal(winnersList) {
+        winnersStack.innerHTML = '';
+        winnersStack.classList.toggle('dual', winnersList.length > 1);
+        winnersList.forEach((winObj) => {
+          const pill = document.createElement('div');
+          pill.className = 'winner-pill';
+          pill.textContent = winObj.text;
+          pill.style.backgroundColor = getOptionColor(winObj.seed);
+          winnersStack.appendChild(pill);
+        });
+        resultOverlay.classList.add('open');
+        sound.playWinFanfare(false);
+        launchConfetti(140);
+      }
 
-        const startAngle = currentAngle;
+      function spinSingleWheel(wObj, onComplete, playSoundTick = true) {
+        if (wObj.isSpinning || wObj.options.length < 2) return;
+        wObj.isSpinning = true;
+        updateSpinButtonState();
+
+        const startAngle = wObj.currentAngle;
         const extraSpins = (6 + Math.floor(Math.random() * 4)) * Math.PI * 2;
         const randomOffset = Math.random() * Math.PI * 2;
         const targetAngle = startAngle + extraSpins + randomOffset;
-        const duration = 4200 + Math.random() * 900;
+        const duration = 4000 + Math.random() * 950;
         const startTime = performance.now();
 
-        const count = wheelOptions.length;
+        const count = wObj.options.length;
         const sliceAngle = (Math.PI * 2) / count;
         const topPointerPos = -Math.PI / 2;
 
@@ -2340,60 +2836,92 @@
           return Math.floor(rel / sliceAngle);
         }
 
-        lastPinIndex = getPinIndexAtTop(currentAngle);
-        let prevFrameAngle = currentAngle;
+        wObj.lastPinIndex = getPinIndexAtTop(wObj.currentAngle);
+        let prevFrameAngle = wObj.currentAngle;
 
         function animateSpin(now) {
           const elapsed = now - startTime;
           const progress = Math.min(elapsed / duration, 1);
           const eased = easeOutQuint(progress);
 
-          currentAngle = startAngle + (targetAngle - startAngle) * eased;
-          const angularDelta = currentAngle - prevFrameAngle;
-          prevFrameAngle = currentAngle;
+          wObj.currentAngle = startAngle + (targetAngle - startAngle) * eased;
+          const angularDelta = wObj.currentAngle - prevFrameAngle;
+          prevFrameAngle = wObj.currentAngle;
 
-          const currentPin = getPinIndexAtTop(currentAngle);
-          if (currentPin !== lastPinIndex) {
-            lastPinIndex = currentPin;
+          const currentPin = getPinIndexAtTop(wObj.currentAngle);
+          if (currentPin !== wObj.lastPinIndex) {
+            wObj.lastPinIndex = currentPin;
             const speedNorm = Math.min(angularDelta * 18, 1);
-            sound.playWheelTick(speedNorm);
-            pointerVelocity = -Math.max(12, speedNorm * 28);
+            if (playSoundTick) sound.playWheelTick(speedNorm);
+            wObj.pointerVelocity = -Math.max(12, speedNorm * 28);
           }
 
           const springK = 0.28;
           const damping = 0.72;
-          pointerVelocity += -pointerAngle * springK;
-          pointerVelocity *= damping;
-          pointerAngle += pointerVelocity;
-          wheelPointer.style.transform = `rotate(${pointerAngle.toFixed(2)}deg)`;
+          wObj.pointerVelocity += -wObj.pointerAngle * springK;
+          wObj.pointerVelocity *= damping;
+          wObj.pointerAngle += wObj.pointerVelocity;
+          wObj.pointer.style.transform = `rotate(${wObj.pointerAngle.toFixed(2)}deg)`;
 
-          drawWheel();
+          drawWheel(wObj);
 
           if (progress < 1) {
             requestAnimationFrame(animateSpin);
           } else {
-            isSpinning = false;
-            pointerAngle = 0;
-            wheelPointer.style.transform = 'rotate(0deg)';
-            btnSpin.disabled = wheelOptions.length < 2;
-
-            const winnerIndex = getPinIndexAtTop(currentAngle) % wheelOptions.length;
-            const winner = wheelOptions[winnerIndex];
-
-            winnerPill.textContent = winner.text;
-            winnerPill.style.backgroundColor = getOptionColor(winner.seed);
-            resultOverlay.classList.add('open');
-
-            sound.playWinFanfare(false);
-            launchConfetti(140);
+            wObj.isSpinning = false;
+            wObj.pointerAngle = 0;
+            wObj.pointer.style.transform = 'rotate(0deg)';
+            const winnerIndex = getPinIndexAtTop(wObj.currentAngle) % wObj.options.length;
+            wObj.lastWinner = wObj.options[winnerIndex];
+            updateSpinButtonState();
+            if (onComplete) onComplete(wObj.lastWinner);
           }
         }
 
         requestAnimationFrame(animateSpin);
       }
 
-      btnSpin.addEventListener('click', spinWheel);
-      wheelCanvas.addEventListener('click', spinWheel);
+      function spinAllActiveWheels() {
+        if (!canSpinActiveWheels()) return;
+        sound.unlock();
+        resultOverlay.classList.remove('open');
+
+        const active = wheels.slice(0, wheelCount);
+        let completed = 0;
+
+        active.forEach((wObj, idx) => {
+          spinSingleWheel(
+            wObj,
+            () => {
+              completed++;
+              if (completed === active.length) {
+                showWinnersModal(active.map((w) => w.lastWinner));
+              }
+            },
+            idx === 0
+          );
+        });
+      }
+
+      btnSpin.addEventListener('click', spinAllActiveWheels);
+
+      wheels.forEach((wObj) => {
+        wObj.canvas.addEventListener('click', () => {
+          if (wheelCount === 1) {
+            spinAllActiveWheels();
+          } else {
+            // No modo 2x, clicar direto em uma roleta gira ela individualmente
+            if (wObj.isSpinning || wObj.options.length < 2) return;
+            sound.unlock();
+            resultOverlay.classList.remove('open');
+            spinSingleWheel(wObj, (winner) => {
+              if (!anyWheelSpinning()) {
+                showWinnersModal([winner]);
+              }
+            }, true);
+          }
+        });
+      });
 
       btnModalClose.addEventListener('click', () => {
         sound.playTap(420);
@@ -2402,7 +2930,7 @@
 
       btnModalRespin.addEventListener('click', () => {
         resultOverlay.classList.remove('open');
-        spinWheel();
+        spinAllActiveWheels();
       });
 
       resultOverlay.addEventListener('click', (e) => {
@@ -2413,7 +2941,7 @@
       });
 
       /* =========================================================================
-         5. MODO DADOS DE RPG (DOODLE VS D&D FACETADO 3D + REGRA DOS 2/3)
+         5. MODO DADOS DE RPG (ATÉ 2 TIPOS DIFERENTES + REGRA DOS 2/3)
          ========================================================================= */
       const DICE_TYPES = [
         {
@@ -2453,12 +2981,15 @@
         }
       ];
 
-      let selectedDie = DICE_TYPES[5]; // Inicia no clássico d20
-      let diceCount = 1;
-      let currentDiceValues = [20];
+      // Até 2 grupos de dados de tipos diferentes (ex: 1x d20 + 1x d6)
+      let diceGroups = [
+        { die: DICE_TYPES[5], count: 1, values: [20] }
+      ];
+      let activeDiceGroupIdx = 0;
       let isRollingDice = false;
 
       const diceSelectorBar = document.getElementById('dice-selector');
+      const diceGroupsBar = document.getElementById('dice-groups-bar');
       const qtyMinus = document.getElementById('qty-minus');
       const qtyPlus = document.getElementById('qty-plus');
       const qtyLabel = document.getElementById('qty-label');
@@ -2468,17 +2999,11 @@
       const totalValue = document.getElementById('total-value');
       const btnRoll = document.getElementById('btn-roll');
 
-      /**
-       * Gera SVG vetorial perfeitamente simétrico para cada poliedro de RPG:
-       * - No Tema Divertido: traço doodle grosso e cores vibrantes
-       * - No Tema Sério (D&D): sombreamento 3D faceta por faceta (luz, meio-tom e sombra),
-       *   arestas chanfradas em ouro/latão e número gravado em fonte serifada Cinzel.
-       */
       function createDieSVG(dieObj, displayValue, sizePx) {
         const serious = isSeriousTheme();
         const sides = dieObj.sides;
-        const strokeW = serious ? (sizePx > 80 ? 2.6 : 2.0) : (sizePx > 80 ? 4.4 : 3.2);
-        const innerStrokeW = serious ? (sizePx > 80 ? 1.8 : 1.4) : (sizePx > 80 ? 2.8 : 2.1);
+        const strokeW = serious ? (sizePx > 70 ? 2.6 : 2.0) : (sizePx > 70 ? 4.4 : 3.2);
+        const innerStrokeW = serious ? (sizePx > 70 ? 1.8 : 1.4) : (sizePx > 70 ? 2.8 : 2.1);
 
         const edgeColor = serious ? dieObj.dndEdge : '#1A1A2E';
         const textColor = serious ? '#F7EAD0' : '#1A1A2E';
@@ -2660,41 +3185,115 @@
         `;
       }
 
-      // Renderiza barra superior dos 7 tipos de dados
       function renderDiceSelector() {
+        const currentGroup = diceGroups[activeDiceGroupIdx];
         diceSelectorBar.innerHTML = '';
         DICE_TYPES.forEach((die) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'die-type-btn' + (die.sides === selectedDie.sides ? ' active' : '');
+          btn.className = 'die-type-btn' + (die.sides === currentGroup.die.sides ? ' active' : '');
           btn.innerHTML = `
-            ${createDieSVG(die, die.sides, 42)}
+            ${createDieSVG(die, die.sides, 36)}
             <span>${die.label}</span>
           `;
           btn.addEventListener('click', () => {
             if (isRollingDice) return;
             sound.playTap(560);
-            selectedDie = die;
-            currentDiceValues = Array(diceCount).fill(die.sides);
+            currentGroup.die = die;
+            currentGroup.values = Array(currentGroup.count).fill(die.sides);
             resetArenaVisuals();
             renderDiceSelector();
+            renderDiceGroupsBar();
             renderDiceStage('idle');
           });
           diceSelectorBar.appendChild(btn);
         });
       }
 
+      function renderDiceGroupsBar() {
+        diceGroupsBar.innerHTML = '';
+        diceGroups.forEach((grp, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'dice-group-pill' + (idx === activeDiceGroupIdx ? ' selected' : '');
+          pill.innerHTML = `<span>${grp.count}${grp.die.label}</span>`;
+
+          if (idx === 1) {
+            const closeX = document.createElement('span');
+            closeX.className = 'remove-second-die';
+            closeX.textContent = '×';
+            closeX.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (isRollingDice) return;
+              sound.playTap(380);
+              diceGroups.splice(1, 1);
+              activeDiceGroupIdx = 0;
+              resetArenaVisuals();
+              syncQtyStepperUI();
+              renderDiceSelector();
+              renderDiceGroupsBar();
+              renderDiceStage('idle');
+            });
+            pill.appendChild(closeX);
+          }
+
+          pill.addEventListener('click', () => {
+            if (isRollingDice) return;
+            sound.playTap(540);
+            activeDiceGroupIdx = idx;
+            syncQtyStepperUI();
+            renderDiceSelector();
+            renderDiceGroupsBar();
+          });
+
+          diceGroupsBar.appendChild(pill);
+        });
+
+        // Botão "+ Dado" para adicionar um 2º tipo diferente de dado
+        if (diceGroups.length < 2) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'add-second-die-btn';
+          addBtn.innerHTML = `<span>+ Dado</span>`;
+          addBtn.addEventListener('click', () => {
+            if (isRollingDice || diceGroups.length >= 2) return;
+            sound.playTap(640);
+            // Escolhe um dado diferente do primeiro (ex: d6 se o primeiro for d20, ou d20 caso contrário)
+            const fallbackDie = diceGroups[0].die.sides === 20 ? DICE_TYPES[1] : DICE_TYPES[5];
+            diceGroups.push({
+              die: fallbackDie,
+              count: 1,
+              values: [fallbackDie.sides]
+            });
+            activeDiceGroupIdx = 1;
+            resetArenaVisuals();
+            syncQtyStepperUI();
+            renderDiceSelector();
+            renderDiceGroupsBar();
+            renderDiceStage('idle');
+          });
+          diceGroupsBar.appendChild(addBtn);
+        }
+      }
+
+      function syncQtyStepperUI() {
+        const grp = diceGroups[activeDiceGroupIdx];
+        qtyLabel.textContent = `${grp.count}x`;
+        qtyMinus.disabled = grp.count <= 1;
+        qtyPlus.disabled = grp.count >= 6;
+      }
+
       function updateQuantity(delta) {
         if (isRollingDice) return;
-        const next = Math.max(1, Math.min(8, diceCount + delta));
-        if (next === diceCount) return;
+        const grp = diceGroups[activeDiceGroupIdx];
+        const next = Math.max(1, Math.min(6, grp.count + delta));
+        if (next === grp.count) return;
         sound.playTap(delta > 0 ? 620 : 440);
-        diceCount = next;
-        qtyLabel.textContent = `${diceCount}x`;
-        qtyMinus.disabled = diceCount <= 1;
-        qtyPlus.disabled = diceCount >= 8;
+        grp.count = next;
+        grp.values = Array(grp.count).fill(grp.die.sides);
 
-        currentDiceValues = Array(diceCount).fill(selectedDie.sides);
+        syncQtyStepperUI();
+        renderDiceGroupsBar();
         resetArenaVisuals();
         renderDiceStage('idle');
       }
@@ -2708,25 +3307,31 @@
         totalBadge.classList.remove('win');
       }
 
+      function getTotalDiceCount() {
+        return diceGroups.reduce((acc, g) => acc + g.count, 0);
+      }
+
       function getDieDisplaySize() {
-        if (diceCount === 1) return 176;
-        if (diceCount === 2) return 134;
-        if (diceCount <= 4) return 108;
-        return 88;
+        const total = getTotalDiceCount();
+        if (total === 1) return 148;
+        if (total === 2) return 114;
+        if (total <= 4) return 92;
+        return 74;
       }
 
       function renderDiceStage(state = 'idle') {
         const sizePx = getDieDisplaySize();
-        diceStageGrid.innerHTML = currentDiceValues
-          .map((val) => {
+        const itemsHtml = [];
+        diceGroups.forEach((grp) => {
+          grp.values.forEach((val) => {
             let cls = 'die-figure';
             if (state === 'rolling') cls += ' rolling';
             else if (state === 'win') cls += ' landed-win';
             else if (state === 'normal') cls += ' landed-normal';
-
-            return `<div class="${cls}">${createDieSVG(selectedDie, val, sizePx)}</div>`;
-          })
-          .join('');
+            itemsHtml.push(`<div class="${cls}">${createDieSVG(grp.die, val, sizePx)}</div>`);
+          });
+        });
+        diceStageGrid.innerHTML = itemsHtml.join('');
       }
 
       function rollDice() {
@@ -2736,10 +3341,9 @@
         btnRoll.disabled = true;
         resetArenaVisuals();
 
-        const sides = selectedDie.sides;
-        const count = diceCount;
-
-        const finalValues = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+        const finalGroupsValues = diceGroups.map((grp) =>
+          Array.from({ length: grp.count }, () => Math.floor(Math.random() * grp.die.sides) + 1)
+        );
 
         const totalDuration = 780;
         const stepInterval = 65;
@@ -2747,7 +3351,9 @@
 
         const tumbleTimer = setInterval(() => {
           elapsed += stepInterval;
-          currentDiceValues = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+          diceGroups.forEach((grp) => {
+            grp.values = Array.from({ length: grp.count }, () => Math.floor(Math.random() * grp.die.sides) + 1);
+          });
           renderDiceStage('rolling');
           sound.playDiceClack(1 - (elapsed / totalDuration) * 0.45);
 
@@ -2755,18 +3361,22 @@
             clearInterval(tumbleTimer);
             isRollingDice = false;
             btnRoll.disabled = false;
-            currentDiceValues = finalValues;
 
-            // Cálculo da regra dos 2/3
-            const sum = finalValues.reduce((acc, v) => acc + v, 0);
-            const maxPossible = count * sides;
+            let sum = 0;
+            let maxPossible = 0;
+            diceGroups.forEach((grp, idx) => {
+              grp.values = finalGroupsValues[idx];
+              sum += grp.values.reduce((acc, v) => acc + v, 0);
+              maxPossible += grp.count * grp.die.sides;
+            });
+
             const twoThirdsThreshold = (2 / 3) * maxPossible;
             const isVictory = sum >= twoThirdsThreshold;
             const isCrit = sum === maxPossible;
 
             renderDiceStage(isVictory ? 'win' : 'normal');
 
-            if (count > 1) {
+            if (getTotalDiceCount() > 1) {
               totalValue.textContent = `${sum} / ${maxPossible}`;
               totalBadge.classList.remove('hidden');
               totalBadge.classList.toggle('win', isVictory);
@@ -2777,7 +3387,6 @@
               sound.playWinFanfare(isCrit);
               launchConfetti(isCrit ? 170 : 115);
             } else {
-              // Abaixo de 2/3: SEM confetes e feedback sonoro neutro
               sound.playNeutralLand();
             }
           }
@@ -2794,17 +3403,21 @@
       });
 
       /* =========================================================================
-         6. ALTERNÂNCIA DE TEMA INSTANTÂNEA (DOODLE <-> SÉRIO)
+         6. ALTERNÂNCIA DE TEMA INSTANTÂNEA E PERSISTENTE (DOODLE <-> SÉRIO)
          ========================================================================= */
       function toggleTheme() {
         currentTheme = isSeriousTheme() ? 'doodle' : 'serious';
-        document.body.classList.toggle('theme-serious', isSeriousTheme());
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+        } catch (e) {}
+        applyThemeClass();
         sound.playTap(isSeriousTheme() ? 420 : 640);
 
         updatePointerArt();
         renderChips();
-        drawWheel();
+        drawAllWheels();
         renderDiceSelector();
+        renderDiceGroupsBar();
         renderDiceStage('idle');
       }
 
@@ -2813,10 +3426,11 @@
       // Inicialização Geral
       updatePointerArt();
       renderChips();
-      resizeWheelCanvas();
-      drawWheel();
-      qtyMinus.disabled = true;
+      resizeAllWheelCanvases();
+      drawAllWheels();
+      syncQtyStepperUI();
       renderDiceSelector();
+      renderDiceGroupsBar();
       renderDiceStage('idle');
     })();
   </script>
