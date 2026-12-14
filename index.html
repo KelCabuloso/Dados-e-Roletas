@@ -516,22 +516,23 @@
     /* ================= WHEEL VIEW (1 OU 2 ROLETAS) ================= */
     .wheel-layout {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 20px;
       width: 100%;
       max-width: 100%;
+      min-width: 0;
       align-items: center;
     }
 
     .wheel-layout.dual-mode {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       max-width: 720px;
       gap: 14px;
     }
 
     @media (max-width: 820px) {
       .wheel-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
       }
     }
@@ -543,6 +544,7 @@
       gap: 12px;
       width: 100%;
       max-width: 100%;
+      min-width: 0;
     }
 
     /* Seletor 1x / 2x Roletas */
@@ -619,8 +621,11 @@
 
     .wheel-wrapper {
       position: relative;
-      width: min(76vw, 340px);
-      height: min(76vw, 340px);
+      width: min(74vw, 340px);
+      height: min(74vw, 340px);
+      max-width: calc(100vw - 36px);
+      max-height: calc(100vw - 36px);
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -629,8 +634,19 @@
 
     @media (max-width: 820px) {
       .wheel-wrapper {
-        width: min(63vw, 255px);
-        height: min(63vw, 255px);
+        width: min(62vw, 250px);
+        height: min(62vw, 250px);
+      }
+    }
+
+    @media (max-width: 400px) {
+      main {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .wheel-wrapper {
+        width: min(64vw, 232px);
+        height: min(64vw, 232px);
       }
     }
 
@@ -649,14 +665,19 @@
         gap: 8px;
       }
       .wheels-pair-row.is-dual .wheel-wrapper {
-        width: min(43vw, 175px);
-        height: min(43vw, 175px);
+        width: min(42vw, 162px);
+        height: min(42vw, 162px);
+        max-width: calc(50vw - 20px);
+        max-height: calc(50vw - 20px);
       }
     }
 
     .wheel-canvas {
+      display: block;
       width: 100%;
       height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       border-radius: 50%;
       cursor: pointer;
       filter: drop-shadow(0 7px 0 var(--ink));
@@ -753,7 +774,8 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      max-width: 440px;
+      max-width: min(440px, 100%);
+      min-width: 0;
       margin: 0 auto;
       transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
@@ -1108,6 +1130,7 @@
       gap: 14px;
       width: 100%;
       max-width: 600px;
+      min-width: 0;
     }
 
     /* Seletor dos 7 Dados Padrão de RPG */
@@ -1552,11 +1575,9 @@
 
   <!-- Cabeçalho Global Minimalista (Apenas Ícones) -->
   <header>
-    <button id="btn-home" class="nav-btn hidden-home" aria-label="Início" title="Início">
-      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 15L16 5L27 15" />
-        <path d="M8 13V26H24V13" fill="var(--accent-yellow)" />
-        <path d="M13 26V19H19V26" fill="var(--card-bg)" />
+    <button id="btn-home" class="nav-btn hidden-home" aria-label="Voltar" title="Voltar">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 7 11 16 20 25" />
       </svg>
     </button>
 
@@ -2232,8 +2253,15 @@
       const iconSoundOn = document.getElementById('icon-sound-on');
       const iconSoundOff = document.getElementById('icon-sound-off');
 
-      function navigateTo(target) {
-        sound.playTap(target === 'home' ? 440 : 580);
+      let activeViewName = 'home';
+      let ignoreNextPopstate = false;
+
+      try {
+        history.replaceState({ view: 'home', modal: false }, '');
+      } catch (e) {}
+
+      function applyViewUI(target) {
+        activeViewName = target;
         Object.entries(views).forEach(([key, el]) => {
           el.classList.toggle('active', key === target);
         });
@@ -2247,9 +2275,63 @@
         }
       }
 
-      btnHome.addEventListener('click', () => navigateTo('home'));
-      document.getElementById('go-wheel').addEventListener('click', () => navigateTo('wheel'));
-      document.getElementById('go-dice').addEventListener('click', () => navigateTo('dice'));
+      function navigateTo(target, pushHistory = true) {
+        sound.playTap(target === 'home' ? 440 : 580);
+        applyViewUI(target);
+
+        if (pushHistory && target !== 'home') {
+          try {
+            history.pushState({ view: target, modal: false }, '');
+          } catch (e) {}
+        }
+      }
+
+      function closeResultModal(syncHistory = true) {
+        if (!resultOverlay.classList.contains('open')) return;
+        resultOverlay.classList.remove('open');
+        if (syncHistory && history.state && history.state.modal) {
+          ignoreNextPopstate = true;
+          try {
+            history.back();
+          } catch (e) {
+            ignoreNextPopstate = false;
+          }
+        }
+      }
+
+      btnHome.addEventListener('click', () => {
+        if (resultOverlay.classList.contains('open')) {
+          sound.playTap(420);
+          closeResultModal(true);
+          return;
+        }
+        if (history.state && (history.state.view === 'wheel' || history.state.view === 'dice')) {
+          sound.playTap(440);
+          try {
+            history.back();
+            return;
+          } catch (e) {}
+        }
+        navigateTo('home', false);
+      });
+
+      window.addEventListener('popstate', (e) => {
+        if (ignoreNextPopstate) {
+          ignoreNextPopstate = false;
+          return;
+        }
+        if (resultOverlay.classList.contains('open')) {
+          resultOverlay.classList.remove('open');
+          return;
+        }
+        const targetView = (e.state && e.state.view) ? e.state.view : 'home';
+        if (targetView !== activeViewName) {
+          applyViewUI(targetView);
+        }
+      });
+
+      document.getElementById('go-wheel').addEventListener('click', () => navigateTo('wheel', true));
+      document.getElementById('go-dice').addEventListener('click', () => navigateTo('dice', true));
 
       btnSound.addEventListener('click', () => {
         const isMuted = sound.toggleMute();
@@ -2425,8 +2507,10 @@
       function resizeAllWheelCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         wheels.slice(0, wheelCount).forEach((wObj) => {
-          const rect = wObj.canvas.getBoundingClientRect();
-          const size = Math.max(220, Math.round(rect.width * dpr));
+          const holder = wObj.canvas.parentElement || wObj.canvas;
+          const rect = holder.getBoundingClientRect();
+          const basePx = rect.width > 0 ? rect.width : 230;
+          const size = Math.max(180, Math.round(basePx * dpr));
           if (wObj.canvas.width !== size || wObj.canvas.height !== size) {
             wObj.canvas.width = size;
             wObj.canvas.height = size;
@@ -2810,7 +2894,13 @@
           pill.style.backgroundColor = getOptionColor(winObj.seed);
           winnersStack.appendChild(pill);
         });
+        const wasOpen = resultOverlay.classList.contains('open');
         resultOverlay.classList.add('open');
+        if (!wasOpen) {
+          try {
+            history.pushState({ view: activeViewName, modal: true }, '');
+          } catch (e) {}
+        }
         sound.playWinFanfare(false);
         launchConfetti(140);
       }
@@ -2925,18 +3015,18 @@
 
       btnModalClose.addEventListener('click', () => {
         sound.playTap(420);
-        resultOverlay.classList.remove('open');
+        closeResultModal(true);
       });
 
       btnModalRespin.addEventListener('click', () => {
-        resultOverlay.classList.remove('open');
+        closeResultModal(true);
         spinAllActiveWheels();
       });
 
       resultOverlay.addEventListener('click', (e) => {
         if (e.target === resultOverlay) {
           sound.playTap(420);
-          resultOverlay.classList.remove('open');
+          closeResultModal(true);
         }
       });
 
