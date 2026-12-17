@@ -1256,6 +1256,68 @@
       opacity: 0.68;
     }
 
+    /* Estado de alerta (duplo toque na lixeira, sem pop-up) */
+    .confirm-armed {
+      position: relative;
+      background: #E11D48 !important;
+      color: #FFFFFF !important;
+      border-color: #FFFFFF !important;
+      animation: trashWarnPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    body:not(.theme-serious) .confirm-armed {
+      border-color: var(--ink) !important;
+    }
+
+    .confirm-armed::after {
+      content: '!';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #FFD166;
+      color: #1A1A2E;
+      border: 2px solid #1A1A2E;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    @keyframes trashWarnPulse {
+      from { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      to { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+    }
+
+    .modal-remove-btn {
+      padding: 10px 14px;
+      background: #FFE5E5;
+      color: #D93838;
+    }
+
+    body.theme-serious .modal-remove-btn {
+      background: linear-gradient(180deg, #4A2026 0%, #2F1317 100%);
+      border-color: #7D3640;
+      color: #F4A3AC;
+    }
+
+    .dice-score-pill.fail {
+      background: #FFE5E5;
+      color: #B91C1C;
+      border-color: #DC2626;
+    }
+
+    body.theme-serious .dice-score-pill.fail {
+      background: linear-gradient(180deg, #5A1B24 0%, #380E14 100%);
+      border-color: #E06C75;
+      color: #FFD6D9;
+    }
+
     body.theme-serious .chip-del {
       border-width: 1px;
       border-color: #8E3A44;
@@ -1651,6 +1713,10 @@
       background: radial-gradient(circle at center, #FFFDF2 0%, #C8FCEA 100%);
     }
 
+    .dice-arena.crit-fail-glow {
+      background: radial-gradient(circle at center, #FFF8F8 0%, #FFD6DA 100%);
+    }
+
     /* Bandeja D&D Tabletop em couro escuro/obsidiana com círculo arcano */
     body.theme-serious .dice-arena {
       background:
@@ -1678,6 +1744,13 @@
         radial-gradient(circle at 50% 50%, rgba(39, 145, 112, 0.26) 0%, transparent 68%),
         radial-gradient(circle at 50% 50%, #142824 0%, #0E1219 100%);
       border-color: #5CE0B8;
+    }
+
+    body.theme-serious .dice-arena.crit-fail-glow {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(168, 38, 52, 0.26) 0%, transparent 68%),
+        radial-gradient(circle at 50% 50%, #261419 0%, #0E1219 100%);
+      border-color: #C74A57;
     }
 
     .arcane-tray-bg {
@@ -1729,6 +1802,18 @@
       animation: dieSettle 0.28s ease-out;
     }
 
+    .die-figure.landed-fail {
+      animation: dieFailShake 0.42s ease-in-out;
+    }
+
+    @keyframes dieFailShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      18% { transform: translateX(-7px) rotate(-5deg); }
+      38% { transform: translateX(7px) rotate(5deg); }
+      58% { transform: translateX(-4px) rotate(-3deg); }
+      78% { transform: translateX(4px) rotate(2deg); }
+    }
+
     @keyframes dieTumble {
       0% { transform: translateY(-8px) rotate(-14deg) scale(0.95); }
       100% { transform: translateY(5px) rotate(14deg) scale(1.05); }
@@ -1767,6 +1852,11 @@
       transform: scale(1.08);
     }
 
+    .total-badge.fail {
+      background: #FFD6DA;
+      color: #8E1B28;
+    }
+
     body.theme-serious .total-badge {
       font-family: 'Cinzel', Georgia, serif;
       border-width: 1.5px;
@@ -1780,6 +1870,12 @@
       background: linear-gradient(180deg, #277961 0%, #164839 100%);
       border-color: #7CE8C5;
       color: #FFFFFF;
+    }
+
+    body.theme-serious .total-badge.fail {
+      background: linear-gradient(180deg, #5A1B24 0%, #360E14 100%);
+      border-color: #D65C68;
+      color: #FFD6D9;
     }
 
     .total-badge.hidden {
@@ -2191,13 +2287,20 @@
       </svg>
       <div id="wheel-winners-stack" class="winners-stack"></div>
       <div class="modal-actions">
-        <button id="btn-modal-close" class="tactile-btn" style="padding: 10px 20px; background: var(--card-bg);">
+        <button id="btn-modal-close" class="tactile-btn" aria-label="Fechar" title="Fechar" style="padding: 10px 18px; background: var(--card-bg);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
             <line x1="6" y1="6" x2="18" y2="18"/>
             <line x1="18" y1="6" x2="6" y2="18"/>
           </svg>
         </button>
-        <button id="btn-modal-respin" class="tactile-btn" style="padding: 10px 24px; background: var(--accent-mint);">
+        <button id="btn-modal-remove-winner" class="tactile-btn modal-remove-btn" aria-label="Remover vencedor" title="Remover vencedor">
+          <svg width="19" height="19" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="5 8 23 8" />
+            <path d="M9 8V5H19V8" />
+            <path d="M7 8L9 24H19L21 8" />
+          </svg>
+        </button>
+        <button id="btn-modal-respin" class="tactile-btn" style="padding: 10px 22px; background: var(--accent-mint);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
             <polyline points="21 3 21 8 16 8"/>
@@ -2255,6 +2358,17 @@
          0. PERSISTÊNCIA E ESTADO GLOBAL DE TEMA (PADRÃO: 'serious')
          ========================================================================= */
       const THEME_STORAGE_KEY = 'roleta_dados_theme_v1';
+      const MUTE_STORAGE_KEY = 'roleta_dados_muted_v1';
+      const WHEELS_STORAGE_KEY = 'roleta_wheels_data_v1';
+
+      function haptic(pattern) {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
       let currentTheme = 'serious';
       try {
         const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
@@ -2466,9 +2580,95 @@
             osc.stop(start + 0.24);
           });
         }
+
+        // Falha crítica discreta (1 natural / mínimo nos dados)
+        playCritFail() {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (isSeriousTheme()) {
+            const freqs = [
+              { from: 174.61, to: 110.00, type: 'triangle', vol: 0.16 },
+              { from: 123.47, to: 82.41, type: 'sine', vol: 0.18 }
+            ];
+            freqs.forEach(({ from, to, type, vol }) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = type;
+              osc.frequency.setValueAtTime(from, now);
+              osc.frequency.exponentialRampToValueAtTime(to, now + 0.42);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.5);
+            });
+          } else {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(290, now);
+            osc.frequency.exponentialRampToValueAtTime(115, now + 0.34);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          }
+        }
       }
 
       const sound = new SoundEngine();
+
+      try {
+        if (localStorage.getItem(MUTE_STORAGE_KEY) === '1') {
+          sound.muted = true;
+        }
+      } catch (e) {}
+
+      // Helper de proteção contra exclusão acidental (duplo toque sem pop-up)
+      const armedConfirmDisarmers = [];
+      function bindDoubleTapConfirm(btn, canArmFn, onConfirm, timeoutMs = 2400) {
+        let armed = false;
+        let timerId = null;
+
+        function disarm() {
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          armed = false;
+          btn.classList.remove('confirm-armed');
+        }
+
+        btn.addEventListener('click', () => {
+          if (canArmFn && !canArmFn()) {
+            disarm();
+            return;
+          }
+          if (!armed) {
+            armed = true;
+            btn.classList.add('confirm-armed');
+            sound.playTap(340);
+            haptic(10);
+            timerId = setTimeout(disarm, timeoutMs);
+          } else {
+            disarm();
+            onConfirm();
+          }
+        });
+
+        armedConfirmDisarmers.push(disarm);
+        return disarm;
+      }
+
+      function disarmAllConfirmButtons() {
+        armedConfirmDisarmers.forEach((fn) => fn());
+      }
 
       /* =========================================================================
          2. SISTEMA DE PARTÍCULAS DE CONFETE (CANVAS FULL-SCREEN)
@@ -2588,6 +2788,7 @@
       } catch (e) {}
 
       function applyViewUI(target) {
+        disarmAllConfirmButtons();
         activeViewName = target;
         Object.entries(views).forEach(([key, el]) => {
           el.classList.toggle('active', key === target);
@@ -2618,6 +2819,7 @@
         const diceModalOpen = diceHistoryOverlay && diceHistoryOverlay.classList.contains('open');
         if (!wheelModalOpen && !diceModalOpen) return;
 
+        disarmAllConfirmButtons();
         resultOverlay.classList.remove('open');
         if (diceHistoryOverlay) diceHistoryOverlay.classList.remove('open');
 
@@ -2670,11 +2872,19 @@
       document.getElementById('go-wheel').addEventListener('click', () => navigateTo('wheel', true));
       document.getElementById('go-dice').addEventListener('click', () => navigateTo('dice', true));
 
+      function syncSoundButtonUI() {
+        btnSound.classList.toggle('muted', sound.muted);
+        iconSoundOn.style.display = sound.muted ? 'none' : 'block';
+        iconSoundOff.style.display = sound.muted ? 'block' : 'none';
+      }
+      syncSoundButtonUI();
+
       btnSound.addEventListener('click', () => {
         const isMuted = sound.toggleMute();
-        btnSound.classList.toggle('muted', isMuted);
-        iconSoundOn.style.display = isMuted ? 'none' : 'block';
-        iconSoundOff.style.display = isMuted ? 'block' : 'none';
+        try {
+          localStorage.setItem(MUTE_STORAGE_KEY, isMuted ? '1' : '0');
+        } catch (e) {}
+        syncSoundButtonUI();
         if (!isMuted) sound.playTap(660);
       });
 
@@ -2757,7 +2967,45 @@
       const resultOverlay = document.getElementById('wheel-result-overlay');
       const winnersStack = document.getElementById('wheel-winners-stack');
       const btnModalClose = document.getElementById('btn-modal-close');
+      const btnModalRemoveWinner = document.getElementById('btn-modal-remove-winner');
       const btnModalRespin = document.getElementById('btn-modal-respin');
+      let lastModalWinnerRefs = [];
+
+      function saveWheelsState() {
+        try {
+          const payload = {
+            wheels: wheels.map((w) => ({
+              options: w.options.map((o) => ({ text: o.text, seed: o.seed })),
+              nextSeed: w.nextSeed
+            }))
+          };
+          localStorage.setItem(WHEELS_STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadWheelsState() {
+        try {
+          const raw = localStorage.getItem(WHEELS_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.wheels)) return;
+          parsed.wheels.forEach((savedW, idx) => {
+            if (!wheels[idx] || !savedW || !Array.isArray(savedW.options)) return;
+            const validOpts = savedW.options
+              .filter((o) => o && typeof o.text === 'string' && o.text.trim().length > 0 && typeof o.seed === 'number')
+              .map((o) => ({ text: o.text.trim().slice(0, 28), seed: o.seed }));
+            wheels[idx].options = validOpts;
+            if (typeof savedW.nextSeed === 'number' && Number.isFinite(savedW.nextSeed)) {
+              wheels[idx].nextSeed = savedW.nextSeed;
+            } else {
+              const maxSeed = validOpts.reduce((m, o) => Math.max(m, o.seed), idx * 5 - 1);
+              wheels[idx].nextSeed = maxSeed + 1;
+            }
+          });
+        } catch (e) {}
+      }
+
+      loadWheelsState();
 
       function anyWheelSpinning() {
         return wheels.slice(0, wheelCount).some((w) => w.isSpinning);
@@ -2809,6 +3057,7 @@
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.wheelTab);
           if (idx === activeWheelTab) return;
+          disarmAllConfirmButtons();
           sound.playTap(560);
           activeWheelTab = idx;
           updateWheelTabUI();
@@ -2968,6 +3217,7 @@
       }
 
       function setWheelPanelTab(tabName) {
+        disarmAllConfirmButtons();
         const isOptions = tabName === 'options';
         btnPanelOptions.classList.toggle('active', isOptions);
         btnPanelOptions.setAttribute('aria-selected', String(isOptions));
@@ -2991,12 +3241,17 @@
         setWheelPanelTab('history');
       });
 
-      btnClearWheelHistory.addEventListener('click', () => {
-        sound.playTap(300);
-        wheelHistory = [];
-        save24hHistory(WHEEL_HISTORY_KEY, wheelHistory);
-        renderWheelHistory();
-      });
+      bindDoubleTapConfirm(
+        btnClearWheelHistory,
+        () => wheelHistory.length > 0,
+        () => {
+          sound.playTap(300);
+          haptic(14);
+          wheelHistory = [];
+          save24hHistory(WHEEL_HISTORY_KEY, wheelHistory);
+          renderWheelHistory();
+        }
+      );
 
       function renderChips() {
         const targetWheel = wheels[activeWheelTab];
@@ -3025,8 +3280,11 @@
           del.setAttribute('aria-label', 'Remover');
           del.addEventListener('click', () => {
             if (targetWheel.isSpinning) return;
+            disarmAllConfirmButtons();
             sound.playTap(380);
+            haptic(8);
             targetWheel.options.splice(idx, 1);
+            saveWheelsState();
             renderChips();
             drawWheel(targetWheel);
             updateSpinButtonState();
@@ -3047,16 +3305,50 @@
           wheelInput.focus();
           return;
         }
+        disarmAllConfirmButtons();
         sound.playTap(640);
+        haptic(8);
         targetWheel.options.push({
-          text: val,
+          text: val.slice(0, 28),
           seed: targetWheel.nextSeed++
         });
         wheelInput.value = '';
         wheelInput.focus();
+        saveWheelsState();
         renderChips();
         drawWheel(targetWheel);
       }
+
+      // Colar várias opções de uma vez (separadas por quebra de linha, vírgula ou ponto e vírgula)
+      wheelInput.addEventListener('paste', (e) => {
+        const targetWheel = wheels[activeWheelTab];
+        if (targetWheel.isSpinning) {
+          e.preventDefault();
+          return;
+        }
+        const clipText = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        if (!/[\r\n,;]/.test(clipText)) return;
+        const parts = clipText
+          .split(/[\r\n,;]+/)
+          .map((s) => s.replace(/^\s*[-*•]\s+/, '').trim().slice(0, 28))
+          .filter(Boolean);
+        if (parts.length < 2) return;
+
+        e.preventDefault();
+        disarmAllConfirmButtons();
+        parts.forEach((text) => {
+          targetWheel.options.push({
+            text,
+            seed: targetWheel.nextSeed++
+          });
+        });
+        wheelInput.value = '';
+        sound.playTap(660);
+        haptic(12);
+        saveWheelsState();
+        renderChips();
+        drawWheel(targetWheel);
+      });
 
       btnAddOption.addEventListener('click', addWheelOption);
       wheelInput.addEventListener('keydown', (e) => {
@@ -3066,15 +3358,23 @@
         }
       });
 
-      btnClearOptions.addEventListener('click', () => {
-        const targetWheel = wheels[activeWheelTab];
-        if (targetWheel.isSpinning) return;
-        sound.playTap(300);
-        targetWheel.options = [];
-        targetWheel.nextSeed = activeWheelTab * 5;
-        renderChips();
-        drawWheel(targetWheel);
-      });
+      bindDoubleTapConfirm(
+        btnClearOptions,
+        () => {
+          const targetWheel = wheels[activeWheelTab];
+          return !targetWheel.isSpinning && targetWheel.options.length > 0;
+        },
+        () => {
+          const targetWheel = wheels[activeWheelTab];
+          sound.playTap(300);
+          haptic(16);
+          targetWheel.options = [];
+          targetWheel.nextSeed = activeWheelTab * 5;
+          saveWheelsState();
+          renderChips();
+          drawWheel(targetWheel);
+        }
+      );
 
       function drawAllWheels() {
         wheels.slice(0, wheelCount).forEach((wObj) => drawWheel(wObj));
@@ -3137,24 +3437,29 @@
           ctx.strokeStyle = '#1A1A2E';
           ctx.stroke();
 
+          const rawMid = start + sliceAngle / 2;
+          const normMid = ((rawMid % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const isLeftHalf = normMid > Math.PI / 2 && normMid < Math.PI * 1.5;
+
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(start + sliceAngle / 2);
+          ctx.rotate(isLeftHalf ? normMid + Math.PI : normMid);
 
           const fontSize = Math.max(13, Math.min(w * 0.056, (outerRadius * sliceAngle) * 0.42));
           ctx.font = `700 ${Math.round(fontSize)}px Fredoka, sans-serif`;
           ctx.fillStyle = '#1A1A2E';
-          ctx.textAlign = 'right';
+          ctx.textAlign = isLeftHalf ? 'left' : 'right';
           ctx.textBaseline = 'middle';
 
-          const maxTextWidth = outerRadius * 0.62;
+          const maxTextWidth = outerRadius * 0.65;
           let label = opts[i].text;
           while (ctx.measureText(label).width > maxTextWidth && label.length > 2) {
             label = label.slice(0, -1);
           }
           if (label !== opts[i].text) label += '…';
 
-          ctx.fillText(label, outerRadius * 0.84, 0);
+          const textX = isLeftHalf ? -outerRadius * 0.85 : outerRadius * 0.85;
+          ctx.fillText(label, textX, 0);
           ctx.restore();
         }
 
@@ -3254,26 +3559,31 @@
             ctx.strokeStyle = '#D4B36A';
             ctx.stroke();
 
+            const rawMid = start + sliceAngle / 2;
+            const normMid = ((rawMid % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const isLeftHalf = normMid > Math.PI / 2 && normMid < Math.PI * 1.5;
+
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(start + sliceAngle / 2);
+            ctx.rotate(isLeftHalf ? normMid + Math.PI : normMid);
 
             const fontSize = Math.max(12, Math.min(w * 0.05, (discRadius * sliceAngle) * 0.39));
             ctx.font = `700 ${Math.round(fontSize)}px Cinzel, Georgia, serif`;
-            ctx.textAlign = 'right';
+            ctx.textAlign = isLeftHalf ? 'left' : 'right';
             ctx.textBaseline = 'middle';
 
-            const maxTextWidth = discRadius * 0.62;
+            const maxTextWidth = discRadius * 0.64;
             let label = opts[i].text;
             while (ctx.measureText(label).width > maxTextWidth && label.length > 2) {
               label = label.slice(0, -1);
             }
             if (label !== opts[i].text) label += '…';
 
+            const textX = isLeftHalf ? -discRadius * 0.85 : discRadius * 0.85;
             ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-            ctx.fillText(label, discRadius * 0.84 + 1.5, 1.5);
+            ctx.fillText(label, textX + 1.5, 1.5);
             ctx.fillStyle = '#F7EFE0';
-            ctx.fillText(label, discRadius * 0.84, 0);
+            ctx.fillText(label, textX, 0);
             ctx.restore();
           }
         }
@@ -3362,8 +3672,28 @@
         return 1 - Math.pow(1 - t, 5);
       }
 
-      function showWinnersModal(winnersList) {
+      let lastWheelTickAt = 0;
+      let lastWheelHapticAt = 0;
+      function triggerWheelPinFeedback(speedNorm) {
+        const now = performance.now();
+        if (now - lastWheelTickAt >= 32) {
+          lastWheelTickAt = now;
+          sound.playWheelTick(speedNorm);
+        }
+        if (now - lastWheelHapticAt >= 48) {
+          lastWheelHapticAt = now;
+          haptic(6);
+        }
+      }
+
+      function showWinnersModal(winnersList, winnerWheelRefs = []) {
         addWheelHistoryEntry(winnersList);
+        lastModalWinnerRefs = winnerWheelRefs.length > 0
+          ? winnerWheelRefs
+          : winnersList.map((w, idx) => ({ wheelId: idx, seed: w.seed, text: w.text }));
+
+        btnModalRemoveWinner.style.display = lastModalWinnerRefs.length > 0 ? 'inline-flex' : 'none';
+
         winnersStack.innerHTML = '';
         winnersStack.classList.toggle('dual', winnersList.length > 1);
         winnersList.forEach((winObj) => {
@@ -3381,6 +3711,7 @@
           } catch (e) {}
         }
         sound.playWinFanfare(false);
+        haptic([20, 35, 30]);
         launchConfetti(140);
       }
 
@@ -3421,7 +3752,7 @@
           if (currentPin !== wObj.lastPinIndex) {
             wObj.lastPinIndex = currentPin;
             const speedNorm = Math.min(angularDelta * 18, 1);
-            if (playSoundTick) sound.playWheelTick(speedNorm);
+            if (playSoundTick) triggerWheelPinFeedback(speedNorm);
             wObj.pointerVelocity = -Math.max(12, speedNorm * 28);
           }
 
@@ -3458,16 +3789,19 @@
         const active = wheels.slice(0, wheelCount);
         let completed = 0;
 
-        active.forEach((wObj, idx) => {
+        active.forEach((wObj) => {
           spinSingleWheel(
             wObj,
             () => {
               completed++;
               if (completed === active.length) {
-                showWinnersModal(active.map((w) => w.lastWinner));
+                showWinnersModal(
+                  active.map((w) => w.lastWinner),
+                  active.map((w) => ({ wheelId: w.id, seed: w.lastWinner.seed, text: w.lastWinner.text }))
+                );
               }
             },
-            idx === 0
+            true
           );
         });
       }
@@ -3485,7 +3819,10 @@
             resultOverlay.classList.remove('open');
             spinSingleWheel(wObj, (winner) => {
               if (!anyWheelSpinning()) {
-                showWinnersModal([winner]);
+                showWinnersModal(
+                  [winner],
+                  [{ wheelId: wObj.id, seed: winner.seed, text: winner.text }]
+                );
               }
             }, true);
           }
@@ -3494,6 +3831,34 @@
 
       btnModalClose.addEventListener('click', () => {
         sound.playTap(420);
+        closeResultModal(true);
+      });
+
+      btnModalRemoveWinner.addEventListener('click', () => {
+        if (!lastModalWinnerRefs.length) {
+          closeResultModal(true);
+          return;
+        }
+        let removedAny = false;
+        lastModalWinnerRefs.forEach((ref) => {
+          const wObj = wheels[ref.wheelId];
+          if (!wObj) return;
+          let idx = wObj.options.findIndex((o) => o.seed === ref.seed && o.text === ref.text);
+          if (idx === -1) idx = wObj.options.findIndex((o) => o.text === ref.text);
+          if (idx !== -1) {
+            wObj.options.splice(idx, 1);
+            removedAny = true;
+            drawWheel(wObj);
+          }
+        });
+        lastModalWinnerRefs = [];
+        if (removedAny) {
+          saveWheelsState();
+          renderChips();
+          updateSpinButtonState();
+        }
+        sound.playTap(340);
+        haptic(14);
         closeResultModal(true);
       });
 
@@ -3575,7 +3940,7 @@
 
       let diceHistory = load24hHistory(DICE_HISTORY_KEY);
 
-      function addDiceHistoryEntry(groupsSnapshot, sum, maxPossible, isVictory) {
+      function addDiceHistoryEntry(groupsSnapshot, sum, maxPossible, isVictory, isCritFail = false) {
         diceHistory = load24hHistory(DICE_HISTORY_KEY);
         const formula = groupsSnapshot.map((g) => `${g.count}${g.die.label}`).join(' + ');
         const breakdown = groupsSnapshot.map((g) => `[${g.values.join(', ')}]`).join(' + ');
@@ -3585,7 +3950,8 @@
           breakdown,
           sum,
           maxPossible,
-          isVictory
+          isVictory,
+          isCritFail
         });
         if (diceHistory.length > 100) diceHistory.length = 100;
         save24hHistory(DICE_HISTORY_KEY, diceHistory);
@@ -3615,7 +3981,7 @@
           left.className = 'history-item-left';
 
           const scorePill = document.createElement('span');
-          scorePill.className = 'dice-score-pill' + (entry.isVictory ? ' win' : '');
+          scorePill.className = 'dice-score-pill' + (entry.isVictory ? ' win' : (entry.isCritFail ? ' fail' : ''));
           scorePill.textContent = `${entry.sum}`;
 
           const formulaSpan = document.createElement('span');
@@ -3650,12 +4016,17 @@
         closeAnyOpenModal(true);
       });
 
-      btnClearDiceHistory.addEventListener('click', () => {
-        sound.playTap(300);
-        diceHistory = [];
-        save24hHistory(DICE_HISTORY_KEY, diceHistory);
-        renderDiceHistory();
-      });
+      bindDoubleTapConfirm(
+        btnClearDiceHistory,
+        () => diceHistory.length > 0,
+        () => {
+          sound.playTap(300);
+          haptic(14);
+          diceHistory = [];
+          save24hHistory(DICE_HISTORY_KEY, diceHistory);
+          renderDiceHistory();
+        }
+      );
 
       diceHistoryOverlay.addEventListener('click', (e) => {
         if (e.target === diceHistoryOverlay) {
@@ -3967,9 +4338,9 @@
       qtyPlus.addEventListener('click', () => updateQuantity(1));
 
       function resetArenaVisuals() {
-        diceArena.classList.remove('victory-glow', 'crit-glow');
+        diceArena.classList.remove('victory-glow', 'crit-glow', 'crit-fail-glow');
         totalBadge.classList.add('hidden');
-        totalBadge.classList.remove('win');
+        totalBadge.classList.remove('win', 'fail');
       }
 
       function getTotalDiceCount() {
@@ -3992,6 +4363,7 @@
             let cls = 'die-figure';
             if (state === 'rolling') cls += ' rolling';
             else if (state === 'win') cls += ' landed-win';
+            else if (state === 'fail') cls += ' landed-fail';
             else if (state === 'normal') cls += ' landed-normal';
             itemsHtml.push(`<div class="${cls}">${createDieSVG(grp.die, val, sizePx)}</div>`);
           });
@@ -4002,6 +4374,7 @@
       function rollDice() {
         if (isRollingDice) return;
         sound.unlock();
+        haptic(10);
         isRollingDice = true;
         btnRoll.disabled = true;
         resetArenaVisuals();
@@ -4035,25 +4408,34 @@
               maxPossible += grp.count * grp.die.sides;
             });
 
+            const totalDiceCount = getTotalDiceCount();
             const twoThirdsThreshold = (2 / 3) * maxPossible;
             const isVictory = sum >= twoThirdsThreshold;
             const isCrit = sum === maxPossible;
+            const isCritFail = !isVictory && maxPossible >= 4 && sum === totalDiceCount;
 
-            addDiceHistoryEntry(diceGroups, sum, maxPossible, isVictory);
-            renderDiceStage(isVictory ? 'win' : 'normal');
+            addDiceHistoryEntry(diceGroups, sum, maxPossible, isVictory, isCritFail);
+            renderDiceStage(isVictory ? 'win' : (isCritFail ? 'fail' : 'normal'));
 
-            if (getTotalDiceCount() > 1) {
+            if (totalDiceCount > 1) {
               totalValue.textContent = `${sum} / ${maxPossible}`;
               totalBadge.classList.remove('hidden');
               totalBadge.classList.toggle('win', isVictory);
+              totalBadge.classList.toggle('fail', isCritFail);
             }
 
             if (isVictory) {
               diceArena.classList.add(isCrit ? 'crit-glow' : 'victory-glow');
               sound.playWinFanfare(isCrit);
+              haptic(isCrit ? [30, 40, 45, 40, 60] : [20, 35, 30]);
               launchConfetti(isCrit ? 170 : 115);
+            } else if (isCritFail) {
+              diceArena.classList.add('crit-fail-glow');
+              sound.playCritFail();
+              haptic([45, 35, 45]);
             } else {
               sound.playNeutralLand();
+              haptic(12);
             }
           }
         }, stepInterval);
